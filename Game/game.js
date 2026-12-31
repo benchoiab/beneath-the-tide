@@ -25,7 +25,7 @@
   let input = blankInputs();
   let feedback = '';
   let toastTimer;
-  let startedSwipe = null;
+
   let missingSave = false;
   let queuedEnding = null;
 
@@ -71,63 +71,18 @@
     </div>`;
   }
 
-  function inventory() {
-    const held = progress.inventory(state);
-    const slots = held.map(id => {
-      const item = story.items[id];
-      return action(`<span class="item-art item-${item.icon}" aria-hidden="true"></span><span>${item.label}</span>`, 'item',
-        `class="inventory-slot" data-value="${id}" aria-pressed="${selected === id}"`);
-    });
-    while (slots.length < 3) slots.push('<div class="inventory-slot empty" aria-hidden="true"><span>·</span></div>');
-    return `<section class="inventory" aria-label="隨身物件"><div class="section-kicker">隨身物件 <span>${held.length} / 3</span></div>
-      <div class="inventory-slots">${slots.join('')}</div>
-      ${selected ? `<p class="item-caption">已揀 ${story.items[selected].label}。撳你想使用嘅裝置。</p>` : ''}
-    </section>`;
-  }
-
-  function stage() {
-    const room = story.rooms.find(value => value.id === state.room);
-    const objective = progress.objective(state);
-    const wet = state.phase === 'submerged';
-    const roomIndex = story.rooms.indexOf(room);
-    const roomButtons = story.rooms.map((destination, index) => {
-      const locked = !progress.canEnter(state, destination.id);
-      return action(`<span class="room-index">0${index + 1}</span> ${destination.name}${locked ? '<span class="room-lock" aria-hidden="true">◇</span>' : ''}`,
-        'room', `class="room-button" data-value="${destination.id}" aria-current="${destination.id === room.id ? 'location' : 'false'}"
-        ${locked ? 'disabled aria-label="' + destination.name + '，暫未開通"' : ''}`);
-    }).join('');
-    const hotspots = room.points.map(point => action(`<span class="hotspot-reticle" aria-hidden="true"></span><span class="hotspot-name">${point.name}</span>`, 'inspect',
-      `class="hotspot ${point.x >= 80 ? 'near-right' : ''}" style="--x:${point.x}%;--y:${point.y}%" data-value="${point.id}" aria-label="查看${point.name}"`)).join('');
-    return `<div class="game-layout ${wet ? 'wet' : ''}">
-      <header class="game-header">
-        ${action('<span class="fieldmark-icon" aria-hidden="true">≋</span><span>潮痕以下</span>', 'menu', 'class="game-brand" aria-label="潮痕以下選單"')}
-        <div class="right-tools">${action('選單', 'menu', 'class="quiet-button"')}</div>
-      </header>
-      <div class="game-grid">
-        <section class="scene-column" aria-label="探索房間">
-          <div class="scene-head"><div class="scene-heading"><p class="eyebrow">0${roomIndex + 1} <span aria-hidden="true">/</span> <span lang="en">${room.english}</span></p><h1>${room.name}</h1></div>
-            ${state.machine ? phaseSwitch() : '<span class="date-tag">二〇二六 · 09.16</span>'}</div>
-          <div class="scene ${state.markers ? '' : 'hide-markers'}" data-scene="${room.id}" aria-label="${room.name}場景">
-            <img class="scene-art" src="assets/${room.id}.jpg" alt="" draggable="false">
-            <div class="scene-glass" aria-hidden="true"></div>
-            <div class="angle angle-top" aria-hidden="true"></div><div class="angle angle-bottom" aria-hidden="true"></div>
-            ${hotspots}
-            <div class="scene-caption"><span class="pulse" aria-hidden="true"></span>${room[state.phase]}</div>
-          </div>
-          <nav class="room-nav" aria-label="房間">${roomButtons}</nav>
-        </section>
-        <aside class="desk" aria-label="調查資料">
-          <section class="objective"><div class="section-kicker">調查進度</div><h2>${objective.chapter}</h2><p>${objective.text}</p></section>
-          ${inventory()}
-          <div class="desk-actions">
-            ${action(`手記 <span>${state.notes.length}</span>`, 'journal', 'class="utility"')}
-            ${action('提示 <span aria-hidden="true">?</span>', 'hint', 'class="utility"')}
-          </div>
-          ${state.audited ? action('處理檔案 <span aria-hidden="true">↗</span>', 'decision', 'class="primary decision-shortcut"') : ''}
-          <div class="save-status"><span class="pulse" aria-hidden="true"></span><span>${missingSave ? '今次未能寫入存檔' : '進度自動保存'}</span></div>
-        </aside>
-      </div>
-    </div>`;
+  const C=TideChapters;
+  C.restore(state);
+  const voyage=createVoyage({state:()=>state,selected:()=>selected,save,render,announce,modal:()=>overlay.open,decision:()=>open('decision')});
+  const inOffice=()=>state.voyage.chapter===1 && state.room==='office';
+  function mapPanel(){
+    const v=state.voyage,idx=v.chapter;
+    const chapters=C.chapters.map((c,i)=>!i?'':action('<small>'+C.number(i)+'</small>'+c.name,'jump',
+      'class="utility '+(i===idx?'active':'')+'" data-value="'+i+'" '+(i>v.furthest?'disabled':''))).join('');
+    const list=idx===1?C.chapters[1].rooms.filter(id=>id==='office'||(state.office.crossed&&progress.canEnter(state,id))):
+      C.chapters[idx].rooms.concat(idx===5&&v.done.hatch?['secret']:[]);
+    const places=list.map(id=>action(id==='office'?'報訊室':C.rooms[id][0],'visit','class="utility" data-value="'+id+'"')).join('');
+    return description('鯨灣邨　·　行過嘅路','章節同地點','<div class="map-grid">'+chapters+'</div><p>'+voyage.label()+'</p><div class="map-grid">'+places+'</div><p class="muted-text">可以返去搵線索。已解開嘅機關會保持原樣。</p>');
   }
 
   function endingScreen() {
@@ -146,9 +101,10 @@
   }
 
   function render() {
-    const active = screen === 'play' && state.room === 'office';
-    writeReplacing(root, screen === 'cover' ? office.cover() : screen === 'ending' ? endingScreen() : active ? office.stage() : stage());
+    const active = screen === 'play' && inOffice();
+    writeReplacing(root, screen === 'cover' ? office.cover() : screen === 'ending' ? endingScreen() : active ? office.stage() : voyage.stage());
     office.mounted(active, screen === 'cover');
+    voyage.mounted();
   }
 
   function paragraphs(lines) {
@@ -220,7 +176,7 @@
   }
 
   function patchPanel() {
-    if (state.audited) return description('覆寫室 · 已查核', '回路板', `${record('audit')}${action('處理檔案', 'decision', 'class="primary"')}`);
+    if (state.audited) return description('覆寫室 · 已查核', '回路板', `${record('audit')}${action('接電話', 'answer', 'class="primary"')}`);
     const wet = state.phase === 'submerged';
     const note = wet ? 'contactMarks' : 'ports';
     const map = wet ? '<div class="circuit wet-circuit"><strong>B</strong><span>→</span><strong>17</strong><span>／</span><strong>24 ○</strong></div>' :
@@ -247,13 +203,14 @@
   }
 
   function hintPanel() {
-    const key = hintKey ?? progress.objective(state).key;
-    const lines = story.hints[key];
+    const job=C.job(state,hintKey==='optional');
+    const key=hintKey==='letter'?'letter':job.key;
+    const lines=key==='letter'?story.hints.letter:job.hints;
     const level = hintLevels[key] ?? 0;
     const body = level === 0 ? '<p>提示會先指向一件物件，再俾推理方向。第三層先會講解法。</p>' :
       `<ol class="hint-list">${lines.slice(0, level).map(line => `<li>${line}</li>`).join('')}</ol>`;
-    const optional = state.audited && !state.mandate && key !== 'letter' ? action('私人抽屜提示', 'hint-letter', 'class="quiet-button"') : '';
-    return description('分層提示', key === 'letter' ? '私人抽屜' : progress.objective(state).chapter,
+    const optional = state.voyage.chapter===5 && !state.voyage.done.wick && state.voyage.done.board && hintKey!=='optional' ? action('暗門提示','hint-extra','class="quiet-button"') : state.voyage.chapter===1 && state.gate && !state.mandate && key !== 'letter' ? action('私人抽屜提示', 'hint-letter', 'class="quiet-button"') : '';
+    return description('分層提示', key === 'letter' ? '私人抽屜' : voyage.label(),
       `${body}<div class="panel-actions">${optional}${level < lines.length ? action(level === 2 ? '顯示解法' : '睇下一層提示', 'hint-next', 'class="primary"') : ''}</div>`);
   }
 
@@ -261,7 +218,7 @@
     const options = Object.entries(story.endings).filter(([id]) => progress.canChoose(state, id));
     return description('查核回條 · 等候交檔', '點樣留下四十七秒？', `<div class="decision-options">
       ${options.map(([id, ending]) => action(`<strong>${ending.label}</strong><span>${ending.description}</span>`, 'queue-ending', `class="decision-card" data-value="${id}"`)).join('')}</div>
-      ${state.mandate ? '' : '<p class="muted-text">覆寫室個私人抽屜，仲有一封未讀嘅信。</p>'}`);
+      ${state.voyage.done.wick ? '' : '<p class="muted-text">仲有一種交檔方法。第五章嘅站牌背後，有人留低咗一段白帶。</p>'+action('返回水底站牌','return-deep','class="utility"')}`);
   }
 
   function panelContent(id) {
@@ -281,12 +238,14 @@
           ${action('返回', 'decision', 'class="quiet-button"')}${action('確認交檔', 'choose-ending', 'class="primary"')}</div>`);
       }
       case 'item-detail': return description('隨身物件', '住戶授權書', record('envelope'));
-      case 'fieldbook': return description('第一章　／　報訊室', '映雯嘅手記', `<p>${progress.objective(state).text}</p>
+      case 'map':return mapPanel();
+      case 'fieldbook': return description(voyage.label(),state.voyage.chapter===4?'素蓮嘅手記':'映雯嘅手記', `<p>${C.job(state).text}</p>
         <div class="menu-actions">
           ${action('繼續探索','close','class="primary"')}
           ${action('翻查線索　'+state.notes.length,'journal','class="utility"')}
           ${action('逐層提示','hint','class="utility"')}
           ${action('顯示觸點','highlight','class="utility"')}
+          ${action('章節同地點','map','class="utility"')}
           ${action('點樣玩','instructions','class="utility"')}
           ${action('返回封面','cover','class="utility"')}
         </div><p class="muted-text autosave">${missingSave?'未能儲存進度，離開前請留意。':'進度已自動儲存'}</p>`);
@@ -295,7 +254,7 @@
         <li>試吓抹窗、揭紙、扭柄。掃動嘅地方亦可以直接撳。</li>
         <li>右下角揀道具，再撳要用嘅位置。揀中嘅道具有金邊。</li>
         <li>左上角手記可以翻查線索、開提示。打通對讀機後，撳左下角切換時間。</li>
-        <li>離開報訊室之後，可以用房間列換位置。</li></ol>`);
+        <li>離開報訊室之後，繼續左右轉身探索。撳手記入面「章節同地點」可以返去之前嘅位置。</li></ol>`);
       case 'menu': return description('潮痕以下', '暫停調查', `<div class="menu-actions">
         ${action('繼續探索', 'close', 'class="primary"')}
         ${action(`物件標記 <span>${state.markers ? '開' : '關'}</span>`, 'markers', `class="utility" aria-pressed="${state.markers}"`)}
@@ -339,11 +298,13 @@
 
   function inspect(id) {
     if (progress.visit(state, id)) { save(); render(); }
+    TideSound.play(id==='speaker'?'radio':'tap');
     open(id);
   }
 
   function changeRoom(id) {
     if (!progress.canEnter(state, id)) return;
+    state.voyage.frame=id==='stairs'?1:0;
     state.room = id;
     if (id === 'office') { state.office.wall = 'door'; state.office.detail = ''; }
     announce('');
@@ -378,6 +339,7 @@
       feedback = '';
       save();
       refresh(false);
+      if(puzzle==='patch'){TideSound.play('radio');TideSound.play('knock',.6,1.37);}else TideSound.play('bolt');
       announce(messages[puzzle][2]);
       document.getElementById('overlay-title').focus({ preventScroll: true });
       return;
@@ -388,6 +350,7 @@
 
   function startFresh() {
     state = progress.fresh(state, state.endings);
+    C.restore(state);
     selected = null;
     journalSelection = null;
     input = blankInputs();
@@ -429,6 +392,7 @@
   function handleAction(button) {
     const { action: kind, value, row } = button.dataset;
     if (kind !== 'audio') TideSound.unlock(state.sound);
+    if(kind.startsWith('v-')){voyage.act(kind,value,row);return;}
     switch (kind) {
       case 'audio':
         state.sound = !state.sound;
@@ -436,9 +400,23 @@
         if (state.sound) TideSound.play('tap');
         save(); refresh(); break;
       case 'fieldbook': open('fieldbook'); break;
+      case 'map':open('map');break;
+      case 'visit':
+        if(state.voyage.chapter===1){changeRoom(value);break;}
+        state.voyage.art=value;state.voyage.focus='';state.voyage.step=-1;state.voyage.frame=0;
+        close();save();render();break;
+      case 'jump':
+        if(Number(value)===state.voyage.chapter){close();break;}
+        if(!C.jump(state,Number(value)))break;
+        selected=null;close();save();render();break;
+      case 'return-deep':
+        if(C.jump(state,5)){close();save();render();}break;
+      case 'answer':
+        close();voyage.act('v-next');break;
       case 'highlight': {
         close();
-        const current = root.querySelector('.office');
+        const current = root.querySelector('.office,.voyage');
+        if(state.voyage.focus)announce('退後先可以睇到場景觸點。');
         if (current) {
           current.classList.add('show-points');
           setTimeout(() => current.classList.remove('show-points'), 3200);
@@ -457,10 +435,11 @@
       case 'journal': journalSelection = null; open('journal'); break;
       case 'read-note': journalSelection = value; paintPanel(false); break;
       case 'hint': hintKey = null; open('hint'); break;
+      case 'hint-extra': hintKey='optional';open('hint');break;
       case 'hint-letter': hintKey = 'letter'; open('hint'); break;
       case 'hint-next': {
-        const key = hintKey ?? progress.objective(state).key;
-        hintLevels[key] = Math.min((hintLevels[key] ?? 0) + 1, story.hints[key].length);
+        const key=hintKey==='letter'?'letter':C.job(state,hintKey==='optional').key;
+        hintLevels[key]=Math.min((hintLevels[key]??0)+1,3);
         paintPanel(false);
         break;
       }
@@ -485,7 +464,7 @@
           announce('攞到原始紙帶。');
         }
         break;
-      case 'token': token(value); break;
+      case 'token': TideSound.play('tap');token(value); break;
       case 'route': input.patch[Number(row)] = value; feedback = ''; paintPanel(); break;
       case 'clear': input[value] = blankInputs()[value]; feedback = ''; paintPanel(false); break;
       case 'solve': check(value); break;
@@ -510,7 +489,7 @@
         break;
       case 'reset-prompt': open('reset'); break;
       case 'reset': startFresh(); break;
-      default: if (screen === 'play' && state.room === 'office') office.act(kind, value);
+      default: if (screen === 'play' && inOffice()) office.act(kind, value);
     }
   }
 
@@ -521,22 +500,6 @@
   });
   overlay.addEventListener('cancel', event => { event.preventDefault(); close(); });
   document.addEventListener('keydown', office.keys);
-
-  root.addEventListener('pointerdown', event => {
-    if (event.pointerType === 'mouse' || !event.target.closest('.scene') || event.target.closest('button')) return;
-    startedSwipe = { id: event.pointerId, x: event.clientX, y: event.clientY };
-  });
-  root.addEventListener('pointercancel', () => { startedSwipe = null; });
-  root.addEventListener('pointerup', event => {
-    if (!startedSwipe || startedSwipe.id !== event.pointerId) return;
-    const dx = event.clientX - startedSwipe.x;
-    const dy = event.clientY - startedSwipe.y;
-    startedSwipe = null;
-    if (Math.abs(dx) < 59 || Math.abs(dx) < Math.abs(dy) * 1.4) return;
-    const index = story.rooms.findIndex(room => room.id === state.room);
-    const next = story.rooms[index + (dx < 0 ? 1 : -1)];
-    if (next) changeRoom(next.id);
-  });
 
   render();
 })();

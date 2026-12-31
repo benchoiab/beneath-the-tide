@@ -11,18 +11,21 @@ if (!Number.isInteger(port) || port < 1024 || port > 65535) {
   process.exit(1);
 }
 
-const prefix = useLan ? `/play/${randomBytes(8).toString('hex')}/` : '/';
+const token=process.env.TIDE_LAN_PATH;
+if(token&&!/^[0-9a-f]{16}$/.test(token))throw Error('區域網絡路徑格式錯誤');
+const prefix = useLan ? `/play/${token||randomBytes(8).toString('hex')}/` : '/';
 const files = new Map([
   ['index.html', 'text/html; charset=utf-8'],
   ['styles.css', 'text/css; charset=utf-8'],
+  ['voyage.css', 'text/css; charset=utf-8'],
   ['office.css', 'text/css; charset=utf-8'],
-  ...['sound', 'scenery', 'office'].map(name => [`${name}.js`, 'text/javascript; charset=utf-8']),
+  ...['sound', 'voyage','chapters','scenery', 'office'].map(name => [`${name}.js`, 'text/javascript; charset=utf-8']),
   ...['foley', 'rain'].map(name => [`assets/${name}.mp3`, 'audio/mpeg']),
   ['story.js', 'text/javascript; charset=utf-8'],
   ['progress.js', 'text/javascript; charset=utf-8'],
   ['game.js', 'text/javascript; charset=utf-8'],
   ['assets/icon.png', 'image/png'],
-  ...['cover', 'office', 'stairs', 'archive', 'dawn', 'desk', 'window', 'door', 'vault'].map(name => [`assets/${name}.jpg`, 'image/jpeg']),
+  ...['cover', 'office', 'stairs', 'archive', 'dawn', 'desk', 'window', 'door', 'vault','mail','wash','gate','loop','call','landing','kitchen','sew','bed','deep','pump','hall','secret'].map(name => [`assets/${name}.jpg`, 'image/jpeg']),
 ]);
 
 const server = createServer(async (request, response) => {

@@ -1,6 +1,6 @@
 const TideProgress = (() => {
   const storageKey = 'beneath-the-tide.progress.v1';
-  const version = 2;
+  const version = 3;
   const phaseNotes = {
     clock: 'stoppedClock',
     log: 'shiftLog',
@@ -28,7 +28,7 @@ const TideProgress = (() => {
     try {
       const stored = window.TideNative ? window.TideNativeSave : localStorage.getItem(storageKey);
       const saved = typeof stored === 'string' ? JSON.parse(stored) : stored;
-      if (![1, version].includes(saved?.version)) return fresh();
+      if (![1, 2, version].includes(saved?.version)) return fresh();
       const initial = fresh();
       const office = { ...initial.office, ...saved.office };
       if (saved.version === 1) {
@@ -37,6 +37,12 @@ const TideProgress = (() => {
         office.turns = saved.echo ? 4 : 0;
         office.folded = saved.notes.includes('shiftLog');
         office.doorOpen = office.crossed = !!saved.echo;
+      }
+      if (saved.version < 3 && saved.audited) {
+        // The old ending is now the first chapter's telephone call.
+        saved.room = 'archive';
+        saved.ending = null;
+        saved.started = true;
       }
       return { ...initial, ...saved, version, office };
     } catch {
@@ -148,7 +154,7 @@ const TideProgress = (() => {
   }
 
   function canChoose(state, id) {
-    return state.audited && Object.hasOwn(TideStory.endings, id) && (id !== 'redact' || state.mandate);
+    return state.audited && (!state.voyage || state.voyage.done.hand) && Object.hasOwn(TideStory.endings, id) && (id !== 'redact' || (state.mandate && (!state.voyage || state.voyage.done.wick)));
   }
 
   function choose(state, id) {

@@ -28,7 +28,7 @@ function createOffice(api) {
       <div class="shore"></div>${rain(72)}<div class="shore-shadow"></div>
       <div class="front-tools">${tool('instructions','點樣玩',icon('help'),'help-tool')}${soundButton()}</div>
       <div class="front-title">
-        <div class="episode"><i></i>第一章<span>報訊室</span></div>
+        <div class="episode"><i></i>鯨灣邨<span>全六章</span></div>
         <h1>潮痕以下</h1>
         <p class="subtitle" lang="en">BENEATH THE TIDE</p>
         <p class="preamble">清拆前一晚，報訊室傳出咗<br>我細個把聲。</p>
@@ -52,7 +52,7 @@ function createOffice(api) {
         <p>警報一發出，牆鐘就停咗。</p>
         <p>封存櫃用發報原時上鎖。<br>凌晨，先時後分，共四格。</p>
         <button data-action="prop" data-value="fold" class="carbon ${o.folded?'lifted':''}" aria-label="${o.folded?'校鐘記錄':'揭開校鐘紙'}">
-          ${o.folded ? '<span class="pen">牆鐘慢咗四分鐘。<br>下更先校。　素蓮</span>':'<span>校 鐘 記 錄</span><i></i>'}
+          ${o.folded ? '<span class="pen">牆鐘慢咗四分鐘。<br>阿雯記住　岸・梯・燈</span>':'<span>校 鐘 記 錄</span><i></i>'}
         </button></div>`;
     return `<section class="ledger" aria-label="交更簿">${crest}${slip}
       <div class="paper-foot"><span>何素蓮</span>
@@ -146,7 +146,7 @@ function createOffice(api) {
     const props=landing?'':({window:windowProps,desk,vault:safe,door})[o.wall](wide);
     const device=o.detail==='log'?note():o.detail==='safe'&&!o.unlocked?safePad():
       o.detail==='exit'&&wet()&&!o.doorOpen?census():'';
-    const end=landing?`<div class="chapter-end"><p>第一章　完</p><h2>沉梯間</h2>
+    const end=landing?`<div class="chapter-end"><p>第一章　／　潮痕以下</p><h2>沉梯間</h2>
       <p>「媽，今次我數埋自己喇。」</p>
       <button class="enter-room" data-action="stairs">繼續落樓</button></div>`:'';
     const meta=`${wet()?'沉夜':'今夜'}・${title}`;
@@ -379,7 +379,7 @@ function createOffice(api) {
         break;
       case 'listen': if(wet())play('tap');announce(wet()?'秒針郁緊……但係行唔出嗰一秒。':'停咗。連一下滴答聲都冇。');break;
       case 'flask': announce(wet()?'壺蓋燙手。阿媽啱啱裝過水。':'上次飲過呢壺涼茶，係廿七年前。');break;
-      case 'lamp': announce('燈膽換過。盞燈仲係阿媽嗰盞。');break;
+      case 'lamp': play('tap');remember('lampshade');save();announce('枱燈明明冇插蘇。電線點解駁去牆鐘？');break;
       case 'empty': announce('絨布畀個銅柄壓到褪晒色。');break;
     }
   }

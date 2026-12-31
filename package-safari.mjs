@@ -3,8 +3,8 @@ import {copyFileSync, mkdirSync, readFileSync, writeFileSync} from 'node:fs';
 const root = new URL('./Game/',import.meta.url);
 const out = new URL('./SafariSite/dist/',import.meta.url);
 const text = file => readFileSync(new URL(file,root),'utf8');
-const files = ['index.html','office.css','styles.css','game.js','story.js','progress.js','scenery.js','office.js','sound.js'];
-const art = ['window','vault','door','desk','stairs','archive','cover','dawn'].map(id=>'assets/'+id+'.jpg');
+const files = ['index.html','office.css','voyage.css','voyage.js','chapters.js','styles.css','game.js','story.js','progress.js','scenery.js','office.js','sound.js'];
+const art = ['window','vault','door','desk','stairs','archive','cover','dawn','mail','wash','gate','loop','call','landing','kitchen','sew','bed','deep','pump','hall','secret'].map(id=>'assets/'+id+'.jpg');
 const sounds = ['assets/foley.mp3','assets/rain.mp3'];
 const resources = [...art, ...sounds, 'assets/icon.png'];
 mkdirSync(new URL('assets/',out),{recursive:true});
@@ -28,4 +28,4 @@ let html = text('index.html')
   .replace(/<link rel="preload"[^>]*>/g,'')
   .replaceAll(/assets\/[a-z]+\.(?:jpg|png)/g,name=>media[name]);
 html=html.replace('</body>',()=>'<script>const media='+JSON.stringify(media)+';\n'+scripts.join('\n')+'</script></body>');
-writeFileSync(new URL('潮痕以下-報訊室.html',import.meta.url),html);
+writeFileSync(new URL('潮痕以下-六章完整版.html',import.meta.url),html);
