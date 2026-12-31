@@ -6,9 +6,11 @@ const text = file => readFileSync(new URL(file,root),'utf8');
 const files = ['index.html','office.css','voyage.css','voyage.js','chapters.js','styles.css','game.js','story.js','progress.js','scenery.js','office.js','sound.js'];
 const art = ['window','vault','door','desk','stairs','archive','cover','dawn','mail','wash','gate','loop','call','landing','kitchen','sew','bed','deep','pump','hall','secret'].map(id=>'assets/'+id+'.jpg');
 const sounds = ['assets/foley.mp3','assets/rain.mp3'];
+const fonts = ['assets/tide-brush.woff2','assets/tide-hand.woff2'];
+const licences = ['assets/MaShanZheng-OFL.txt','assets/WenKai-OFL.txt'];
 const resources = [...art, ...sounds, 'assets/icon.png'];
 mkdirSync(new URL('assets/',out),{recursive:true});
-for(const name of [...files,...resources]) copyFileSync(new URL(name,root),new URL(name,out));
+for(const name of [...files,...resources,...fonts,...licences]) copyFileSync(new URL(name,root),new URL(name,out));
 
 const media = {};
 for (const name of resources) {
@@ -27,5 +29,11 @@ let html = text('index.html')
   .replace(/<link rel="stylesheet" href="(.*?)">/g,(_,path)=>'<style>'+text(path)+'</style>')
   .replace(/<link rel="preload"[^>]*>/g,'')
   .replaceAll(/assets\/[a-z]+\.(?:jpg|png)/g,name=>media[name]);
+for (const path of fonts) {
+  const data = readFileSync(new URL(path,root)).toString('base64');
+  html = html.replaceAll(path,'data:font/woff2;base64,'+data);
+}
+const notices = licences.map(path=>'/*\n'+text(path)+'\n*/').join('\n');
+html = html.replace('</head>',()=>'<style>\n'+notices+'\n</style></head>');
 html=html.replace('</body>',()=>'<script>const media='+JSON.stringify(media)+';\n'+scripts.join('\n')+'</script></body>');
 writeFileSync(new URL('潮痕以下-六章完整版.html',import.meta.url),html);

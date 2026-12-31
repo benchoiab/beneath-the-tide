@@ -42,3 +42,7 @@ App 支援 iOS 16.4 同 iPadOS 16.4 起嘅直向及橫向遊玩。遊戲內容�
 ## 創作同素材
 
 故事、角色同謎題以虛構嘅鯨灣邨為背景。場景用 ImageGen 製作，雨聲同機械音效由 Sound 製作。
+
+## 字體
+
+封面題字使用 [馬善政毛筆楷書](https://github.com/google/fonts/tree/main/ofl/mashanzheng)，章名、手寫字跡同部分標題使用 [霞鶩文楷繁體](https://github.com/google/fonts/tree/main/ofl/lxgwwenkaitc)。兩款都已按遊戲用字製成 WOFF2 子集，隨遊戲載入，唔需要連接外部字庫。原有版權及 SIL Open Font License 條款見 [馬善政](Game/assets/MaShanZheng-OFL.txt) 同 [霞鶩文楷](Game/assets/WenKai-OFL.txt)。內文優先用裝置上嘅蘋方香港。

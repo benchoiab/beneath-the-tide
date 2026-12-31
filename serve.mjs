@@ -25,6 +25,8 @@ const files = new Map([
   ['progress.js', 'text/javascript; charset=utf-8'],
   ['game.js', 'text/javascript; charset=utf-8'],
   ['assets/icon.png', 'image/png'],
+  ...['tide-brush', 'tide-hand'].map(name => [`assets/${name}.woff2`, 'font/woff2']),
+  ...['MaShanZheng', 'WenKai'].map(name => [`assets/${name}-OFL.txt`, 'text/plain; charset=utf-8']),
   ...['cover', 'office', 'stairs', 'archive', 'dawn', 'desk', 'window', 'door', 'vault','mail','wash','gate','loop','call','landing','kitchen','sew','bed','deep','pump','hall','secret'].map(name => [`assets/${name}.jpg`, 'image/jpeg']),
 ]);
 
