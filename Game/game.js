@@ -16,6 +16,8 @@
   const blankInputs = () => ({ gate: [], splicer: [], patch: ['', '', ''], drawer: [] });
 
   let state = progress.read();
+  const {t,word}=TideLang;
+  TideLang.set(state.language);
   let screen = 'cover';
   let currentPanel = null;
   let selected = null;
@@ -35,7 +37,7 @@
 
   function announce(message) {
     clearTimeout(toastTimer);
-    status.textContent = message;
+    status.textContent = word(message);
     if (!message) { status.classList.remove('show'); return; }
     status.classList.add('show');
     toastTimer = setTimeout(() => {
@@ -52,7 +54,7 @@
     const focused = document.activeElement;
     const hadFocus = target.contains(focused) && focused.matches('button');
     const key = hadFocus ? [focused.dataset.action, focused.dataset.value, focused.dataset.row] : null;
-    target.innerHTML = html;
+    target.innerHTML = TideLang.markup(html);
     if (!key) return;
     const match = [...target.querySelectorAll('button:not(:disabled)')].find(button =>
       button.dataset.action === key[0] && button.dataset.value === key[1] && button.dataset.row === key[2]);
@@ -90,8 +92,8 @@
     return `<section class="cover ending" aria-label="遊戲結局">
       <div class="cover-picture dawn-picture"></div><div class="cover-shading"></div>
       <div class="cover-layout">
-        <header class="cover-header"><div class="fieldmark"><span class="fieldmark-icon" aria-hidden="true">≋</span> 潮痕以下</div></header>
-        <div class="cover-copy ending-copy"><p class="eyebrow">結局 ${ending.number} · ${state.endings.length} / ${Object.keys(story.endings).length} 已發現</p>
+        <header class="cover-header">${TideLang.toggle()}<div class="fieldmark"><span class="fieldmark-icon" aria-hidden="true">≋</span> 潮痕以下</div></header>
+        <div class="cover-copy ending-copy"><p class="eyebrow">${t('結局','Ending')} ${ending.number} · ${state.endings.length} / ${Object.keys(story.endings).length} ${t('已發現','found')}</p>
           <h1>${ending.title}</h1>${paragraphs(ending.lines)}
           <div class="ending-actions">${action('返回交檔前', 'rewind', 'class="primary"')}${action('返回封面', 'cover', 'class="quiet-button"')}</div>
         </div>
@@ -111,9 +113,22 @@
     return lines.map(line => `<p>${line}</p>`).join('');
   }
 
-  function record(id) {
+  function record(id,full=false) {
+    if(!full) {
+      const briefs={
+        revisedNotice:t('03:17　全邨已通知。','03:17 · All floors notified.'),
+        floodHeights:'',gateSlip:t('17 張求助單。冇回覆。','17 calls. No reply.'),
+        speakerMark:t('「我換咗卷白紙畀佢哋。」','“I gave them a blank roll.”'),
+        proof:t('「媽，樓梯冇鐘聲。」','“Mum, no bell on the stairs.”'),
+        ports:t('A 主線　B 後備　C 人手<br>11 天台　17 校驗　24 樓梯','A Main　B Backup　C Manual<br>11 Roof　17 Tester　24 Stairs'),
+        contactMarks:t('24 冇通過電。','No current at 24.'),
+        audit:t('警報播返畀發報嗰個。','The warning went back to its sender.'),
+        envelope:t('「我哋把聲，留返畀我哋。」','“Let us keep our voices.”')
+      };
+      if(Object.hasOwn(briefs,id))return briefs[id]?`<p class="quick-line">${briefs[id]}</p>`:'';
+    }
     const entry = story.entries[id];
-    return `<div class="record"><p class="record-meta">${entry.meta}</p>${paragraphs(entry.lines)}</div>`;
+    return `<div class="record">${TideClues.picture(id)}<p class="record-meta">${entry.meta}</p>${paragraphs(entry.lines)}</div>`;
   }
 
   function description(eyebrow, title, body) {
@@ -152,25 +167,25 @@
 
   function gatePanel() {
     if (state.gate) return description('沉梯間 · 閘門已開', '分流閘', `${record('gateSlip')}${action('入覆寫室', 'room', 'class="primary" data-value="archive"')}`);
-    return description('沉梯間 · 水位回條', '分流閘', `<p>壓印前先登記水確實浸到嘅地方，由最低一層開始。每處蓋一格。</p>${tokens('gate', story.places, 3)}`);
+    return description('沉梯間 · 水位回條', '分流閘', `<p>${t('水浸到邊？由低至高。','Flooded places, lowest first.')}</p>${tokens('gate', story.places, 3)}`);
   }
 
   function speakerPanel() {
     if (state.tape) return description('沉梯間', '喇叭箱', record('speakerMark'));
-    if (state.phase === 'present') return description('沉梯間 · 今夜', '喇叭箱', '<p>罩外焊咗兩點錫。鐵網後面好似有一截紙邊。喺呢一晚，已經打唔開。</p>' + phaseSwitch());
-    return description('沉梯間 · 沉夜', '喇叭箱', `<p>喇叭網仲未焊死。入面夾住一圈打滿小孔嘅紙，乾得出奇。</p>
+    if (state.phase === 'present') return description('沉梯間 · 今夜', '喇叭箱', t('<p>焊死咗。</p>','<p>Welded shut.</p>') + phaseSwitch());
+    return description('沉梯間 · 沉夜', '喇叭箱', `<p>${t('紙帶仲係乾嘅。','The tape is dry.')}</p>
       ${action('攞起原始紙帶', 'take-tape', 'class="primary"')}`);
   }
 
   function splicePanel() {
     if (state.spliced) return description('覆寫室 · 原稿已復原', '四十七秒', record('proof'));
     if (!state.loaded) return description('覆寫室 · 穿孔讀取器', '紙帶機', `<div class="reel-art" aria-hidden="true"><i></i><i></i></div>
-      <p>機身有兩個空輪。紙帶擺入去，讀頭就會印出每段收咗咩。</p>${useButton('tape', '裝入原始紙帶')}`);
+      <p>${t('穿孔紙帶','Punched tape')}</p>${useButton('tape', '裝入原始紙帶')}`);
     const slots = input.splicer.map(id => story.fragments.find(fragment => fragment.id === id).label);
     while (slots.length < 4) slots.push('—');
-    return description('覆寫室 · 四段紀錄', '接合紙帶', `<p>時碼花咗。讀返四段文字，按時間先後接合。</p>
+    return description('覆寫室 · 四段紀錄', '接合紙帶', `<p>${t('由 03:17 開始，接返兩邊記號。','Start at 03:17. Match the cut edges.')}</p>
       <div class="token-slots" aria-label="紙帶次序">${slots.map(label => `<span class="token-slot ${label === '—' ? '' : 'filled'}">${label}</span>`).join('')}</div>
-      <div class="tape-options">${story.fragments.map(fragment => action(`<span class="tape-meta"><strong>${fragment.label}</strong><span>${fragment.duration}</span></span><span>${fragment.line}</span>`, 'token',
+      <div class="tape-options">${story.fragments.map(fragment => action(`<span class="tape-meta"><strong>${fragment.label}</strong><span>${fragment.duration.slice(0,2)}s</span></span>${TideClues.strip(fragment.id)}`, 'token',
         `class="tape-fragment" data-value="${fragment.id}" aria-pressed="${input.splicer.includes(fragment.id)}"`)).join('')}</div>
       ${rowActions('splicer')}`);
   }
@@ -183,23 +198,28 @@
       '<div class="circuit"><strong>A B C</strong><span>／</span><strong>11 17 24</strong></div>';
     const rows = story.routes.map((route, index) => `<div class="route-row"><p>${route.label}</p><div>${route.options.map(([id, label]) => action(label, 'route',
       `class="route-option" data-row="${index}" data-value="${id}" aria-pressed="${input.patch[index] === id}"`)).join('')}</div></div>`).join('');
-    const auditForm = state.spliced ? `<div class="route-form">${rows}${rowActions('patch')}</div>` : '<p class="muted-text">等原始紙帶接好，先可以查核一次完整傳送。</p>';
+    const auditForm = state.spliced ? `<div class="route-form">${rows}${rowActions('patch')}</div>` : t('<p>先接好紙帶。</p>','<p>Splice the tape first.</p>');
     return description(`覆寫室 · ${wet ? '沉夜' : '今夜'}`, '回路板', `${phaseSwitch()}${map}${record(note)}${auditForm}`);
   }
 
   function drawerPanel() {
     if (state.mandate) return description('覆寫室 · 住戶授權', '私人抽屜', record('envelope'));
-    if (state.phase === 'present') return description('覆寫室 · 今夜', '私人抽屜', '<p>抽屜擋板留住發黃嘅信角。三個扭扣鏽住咗，唔知入面寫咗畀邊個。</p>' + phaseSwitch());
-    return description('覆寫室 · 沉夜', '私人抽屜', `<p>信封角露出「映雯收」。鎖上三個圖案，好似以前有人教過你咁數。</p>${tokens('drawer', seals, 3)}`);
+    if (state.phase === 'present') return description('覆寫室 · 今夜', '私人抽屜', `<p>${t('扭扣生鏽。','Rusted shut.')}</p>` + phaseSwitch());
+    return description('覆寫室 · 沉夜', '私人抽屜', `<p>${t('「映雯收」　過海嗰陣點數？','“For Ying-man.” The ferry rhyme.')}</p>${tokens('drawer', seals, 3)}`);
   }
 
   function journal() {
-    const active = journalSelection && state.notes.includes(journalSelection) ? journalSelection : state.notes.at(-1);
-    const entries = [...state.notes].reverse().map(id => action(story.entries[id].label, 'read-note',
+    const pages = [...state.notes].reverse();
+    for(let n=state.voyage.furthest;n>=2;n--){
+      const last=pages.findLastIndex(id=>C.puzzles[id]?.chapter===n);
+      pages.splice(last+1,0,'scene'+n);
+    }
+    const active = pages.includes(journalSelection) ? journalSelection : pages[0];
+    const entries = pages.map(id => action(story.entries[id].label, 'read-note',
       `class="note-tab" data-value="${id}" aria-pressed="${id === active}"`)).join('');
     const body = active ? `<div class="journal-layout"><div class="journal-list" aria-label="已收集線索">${entries}</div>
-      <section class="journal-entry" aria-label="${story.entries[active].label}"><h3>${story.entries[active].label}</h3>${record(active)}</section></div>` : '<p>你仲未記低線索。</p>';
-    return description(`${state.notes.length} 項線索`, '調查手記', body);
+      <section class="journal-entry" aria-label="${story.entries[active].label}"><h3>${story.entries[active].label}</h3>${record(active,true)}</section></div>` : '<p>你仲未記低線索。</p>';
+    return description(`${state.notes.length} ${t("項線索","clues")}`, '調查手記', body);
   }
 
   function hintPanel() {
@@ -207,7 +227,7 @@
     const key=hintKey==='letter'?'letter':job.key;
     const lines=key==='letter'?story.hints.letter:job.hints;
     const level = hintLevels[key] ?? 0;
-    const body = level === 0 ? '<p>提示會先指向一件物件，再俾推理方向。第三層先會講解法。</p>' :
+    const body = level === 0 ? t('<p>位置 → 提示 → 解法</p>','<p>Place → Hint → Answer</p>') :
       `<ol class="hint-list">${lines.slice(0, level).map(line => `<li>${line}</li>`).join('')}</ol>`;
     const optional = state.voyage.chapter===5 && !state.voyage.done.wick && state.voyage.done.board && hintKey!=='optional' ? action('暗門提示','hint-extra','class="quiet-button"') : state.voyage.chapter===1 && state.gate && !state.mandate && key !== 'letter' ? action('私人抽屜提示', 'hint-letter', 'class="quiet-button"') : '';
     return description('分層提示', key === 'letter' ? '私人抽屜' : voyage.label(),
@@ -218,7 +238,7 @@
     const options = Object.entries(story.endings).filter(([id]) => progress.canChoose(state, id));
     return description('查核回條 · 等候交檔', '點樣留下四十七秒？', `<div class="decision-options">
       ${options.map(([id, ending]) => action(`<strong>${ending.label}</strong><span>${ending.description}</span>`, 'queue-ending', `class="decision-card" data-value="${id}"`)).join('')}</div>
-      ${state.voyage.done.wick ? '' : '<p class="muted-text">仲有一種交檔方法。第五章嘅站牌背後，有人留低咗一段白帶。</p>'+action('返回水底站牌','return-deep','class="utility"')}`);
+      ${state.voyage.done.wick ? '' : t('<p>第五章嘅暗門後，仲有一個選擇。</p>','<p>Another choice lies behind the hidden door in Chapter 5.</p>')+action('返回水底站牌','return-deep','class="utility"')}`);
   }
 
   function panelContent(id) {
@@ -237,27 +257,27 @@
         return description('最後一次核對', ending.label, `<p>${ending.description}</p><div class="panel-actions">
           ${action('返回', 'decision', 'class="quiet-button"')}${action('確認交檔', 'choose-ending', 'class="primary"')}</div>`);
       }
-      case 'item-detail': return description('隨身物件', '住戶授權書', record('envelope'));
+      case 'item-detail': return description('隨身物件', '住戶授權書', record('envelope',true));
       case 'map':return mapPanel();
       case 'fieldbook': return description(voyage.label(),state.voyage.chapter===4?'素蓮嘅手記':'映雯嘅手記', `<p>${C.job(state).text}</p>
         <div class="menu-actions">
           ${action('繼續探索','close','class="primary"')}
-          ${action('翻查線索　'+state.notes.length,'journal','class="utility"')}
+          ${action(t('翻查線索 ','Clues ')+state.notes.length,'journal','class="utility"')}
           ${action('逐層提示','hint','class="utility"')}
           ${action('顯示觸點','highlight','class="utility"')}
           ${action('章節同地點','map','class="utility"')}
           ${action('點樣玩','instructions','class="utility"')}
           ${action('返回封面','cover','class="utility"')}
+          ${TideLang.toggle()}
         </div><p class="muted-text autosave">${missingSave?'未能儲存進度，離開前請留意。':'進度已自動儲存'}</p>`);
       case 'instructions': return description('潮痕以下', '點樣玩', `<ol class="instructions-list">
-        <li>撳房入面嘅嘢行近。左右掃或撳畫面兩邊轉身，撳向下記號退後。</li>
-        <li>試吓抹窗、揭紙、扭柄。掃動嘅地方亦可以直接撳。</li>
-        <li>右下角揀道具，再撳要用嘅位置。揀中嘅道具有金邊。</li>
-        <li>左上角手記可以翻查線索、開提示。打通對讀機後，撳左下角切換時間。</li>
-        <li>離開報訊室之後，繼續左右轉身探索。撳手記入面「章節同地點」可以返去之前嘅位置。</li></ol>`);
+        <li>${t('撳物件行近，左右掃轉身，⌄ 退後。','Tap to inspect. Swipe to turn. Use ⌄ to step back.')}</li>
+        <li>${t('試吓抹、扭、拉線。逐下撳都得。','Wipe, turn or trace. Tapping works too.')}</li>
+        <li>${t('右下揀道具，左下轉時間。','Items on the right. Time switch on the left.')}</li>
+        <li>${t('左上手記有線索圖、提示同地圖。','Open Notes for sketches, hints and places.')}</li></ol>`);
       case 'menu': return description('潮痕以下', '暫停調查', `<div class="menu-actions">
         ${action('繼續探索', 'close', 'class="primary"')}
-        ${action(`物件標記 <span>${state.markers ? '開' : '關'}</span>`, 'markers', `class="utility" aria-pressed="${state.markers}"`)}
+        ${action(`物件標記 <span>${state.markers ? t('開','On') : '關'}</span>`, 'markers', `class="utility" aria-pressed="${state.markers}"`)}
         ${action(state.sound?'關閉聲音':'開啟聲音', 'audio', 'class="utility"')}
         ${action('點樣玩', 'instructions', 'class="utility"')}${action('返回封面', 'cover', 'class="utility"')}${action('重新開始', 'reset-prompt', 'class="utility"')}</div>`);
       case 'reset': return description('重新調查', '清除今次進度？', `<p>已發現嘅結局會保留。房間、線索同隨身物件會回到初始狀態。</p>
@@ -386,6 +406,9 @@
       return;
     }
     feedback = '';
+    if(list.length===(currentPanel==='splicer'?4:3)&&progress.solve(state,currentPanel,list)){
+      input[currentPanel]=[];save();TideSound.play('bolt');refresh(false);return;
+    }
     paintPanel();
   }
 
@@ -394,6 +417,10 @@
     if (kind !== 'audio') TideSound.unlock(state.sound);
     if(kind.startsWith('v-')){voyage.act(kind,value,row);return;}
     switch (kind) {
+      case 'language':
+        state.language=TideLang.en?'yue':'en';
+        TideLang.set(state.language);
+        announce('');feedback='';save();refresh(false);break;
       case 'audio':
         state.sound = !state.sound;
         TideSound.unlock(state.sound);

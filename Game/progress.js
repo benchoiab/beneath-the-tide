@@ -14,6 +14,7 @@ const TideProgress = (() => {
       cabinet: false, machine: false, echo: false, gate: false,
       tape: false, loaded: false, spliced: false, audited: false, mandate: false,
       ending: null, endings: [...endings], notes: [],
+      language: preferences.language === 'en' ? 'en' : 'yue',
       markers: preferences.markers ?? true,
       sound: preferences.sound ?? true,
       office: {

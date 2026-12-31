@@ -63,15 +63,15 @@ const TideScenery = (() => {
     else art.addEventListener('load',()=>draw(performance.now()),{once:true});
     return () => cancelAnimationFrame(frame);
   }
-  function dial() {
+  function dial(minutes=13) {
     const ticks = series(60, i => `<path transform="rotate(${6*i})" stroke-width="${i%5 ? 1.5 : 4}" d="M0 -127 V${i%5 ? -120 : -112}"/>`);
     const numbers = series(12, i => `<text x="${Math.sin(i*Math.PI/6)*95}" y="${-Math.cos(i*Math.PI/6)*95+8}">${i || 12}</text>`);
     return decor('timepiece',[625,96,282,282],`<svg viewBox="-141 -141 282 282" aria-hidden="true">
       <g stroke="#402819">${ticks}</g>
       <g fill="#382314" text-anchor="middle" font-size="23" font-family="Georgia,serif">${numbers}</g>
       <text text-anchor="middle" y="-46" font-size="9" fill="#69432a" letter-spacing="2">鯨灣邨</text>
-      <path d="M-3 16L-5 -43L-1 -72L4 -46L3 16Z" fill="#241b10" transform="rotate(96.5)"/>
-      <path d="M-2 21L-3 -80L0 -120L3 -80L2 21Z" fill="#161914" transform="rotate(78)"/>
+      <path d="M-3 16L-5 -43L-1 -72L4 -46L3 16Z" fill="#241b10" class="hour-arm" transform="rotate(${90+minutes/2})"/>
+      <path d="M-2 21L-3 -80L0 -120L3 -80L2 21Z" fill="#161914" class="minute-arm" transform="rotate(${minutes*6})"/>
       <g class="seconds"><path d="M0 -110V26" stroke="#8a2a19" stroke-width="1.6"/><circle cy="21" r="4" fill="#86220e"/></g>
       <circle r="8" fill="#382514" stroke="#b27f34" stroke-width="2"/><circle r="3" fill="#c69054"/></svg>`);
   }

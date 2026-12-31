@@ -2,7 +2,11 @@
 
 **[直接玩《潮痕以下》六章完整版](https://benchoiab.github.io/beneath-the-tide/)**
 
-《潮痕以下》係一個廣東話密室解謎遊戲。鯨灣邨清拆前一晚，聲音修復員何映雯返到報訊室，追查一場風災入面被剪走嘅四十七秒。
+**[Play in English](https://benchoiab.github.io/beneath-the-tide/)** · Choose **English** on the title screen or in the notebook. Choose **廣東話** to switch back. The language changes without restarting a puzzle. Drag the clock hand, trace stitches, swap clothes or pour between vessels. You can also tap. Open Notes for sketches, hints and the full story.
+
+封面同左上角手記都可以撳 **English** 或 **廣東話**。撥分針、穿鞋帶、掛衫同倒水都可以拖動，亦可以逐下撳。機關解啱就會自動打開。◈ 翻睇線索圖，▶ 重播節奏，? 開提示。想追故事可以隨時喺手記翻睇章頭同完整線索。
+
+《潮痕以下》係一個廣東話同英文密室解謎遊戲。鯨灣邨清拆前一晚，聲音修復員何映雯返到報訊室，追查一場風災入面被剪走嘅四十七秒。
 
 六章由報訊室一路行到水底，再返到最初嘅窗前。每一章有自己嘅場景同線索，部分物件會喺之後嘅章節再出現。可以回頭搵遺漏嘅房間。遊戲有三個結局，睇完可以返到交檔前再揀。
 

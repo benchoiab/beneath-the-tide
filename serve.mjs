@@ -19,7 +19,7 @@ const files = new Map([
   ['styles.css', 'text/css; charset=utf-8'],
   ['voyage.css', 'text/css; charset=utf-8'],
   ['office.css', 'text/css; charset=utf-8'],
-  ...['sound', 'voyage','chapters','scenery', 'office'].map(name => [`${name}.js`, 'text/javascript; charset=utf-8']),
+  ...['locale','clues','sound', 'voyage','chapters','scenery', 'office'].map(name => [`${name}.js`, 'text/javascript; charset=utf-8']),
   ...['foley', 'rain'].map(name => [`assets/${name}.mp3`, 'audio/mpeg']),
   ['story.js', 'text/javascript; charset=utf-8'],
   ['progress.js', 'text/javascript; charset=utf-8'],
