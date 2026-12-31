@@ -41,51 +41,50 @@ function createOffice(api) {
       <button aria-label="報訊室入口" data-action="begin" class="threshold-door"></button>
     </section>`;
   }
+  const radioMark=()=>`<svg aria-hidden="true" viewBox="0 0 44 34" class="radio-mark"><g stroke="currentColor" fill="none" stroke-width="2.4" stroke-linecap="round"><path d="M16 31l6-18 6 18m-10-5h8M14 6q-7 7 0 14m16-14q7 7 0 14M8 2Q-3 12 8 24M36 2q11 10 0 22"/><circle cx="22" cy="12" r="2"/></g></svg>`;
   function note() {
-    const o=O();
-    const crest=`<div class="paper-head">鯨灣邨　報訊室 <small>16 / 09 / 99</small></div>`;
-    const slip=o.list?`<div class="paper-print"><h2>沉梯間　留守名冊</h2>
-      <p>15　周伯　　天台屋</p><p>16　周太　　天台屋</p><p>17　陳婆婆　洗衣房</p>
-      <b>共十七名街坊，等候通知。</b>
-      <p class="pen">畀映雯帶隊。<br>佢話今晚要自己點名。</p></div>`:`
-      <div class="paper-print"><h2>夜更　交更簿</h2>
-        <p>警報一響，鐘就停。</p>
-        <p>封存櫃　發報原時<br><span class="time-sample">H H　M M</span></p>
-        <button data-action="prop" data-value="fold" class="carbon ${o.folded?'lifted':''}" aria-label="${o.folded?'校鐘記錄':'揭開校鐘紙'}">
-          ${o.folded ? '<span class="pen">慢 4 分鐘<br><span>⌒　⌟　✦</span><br>岸　梯　燈</span>':'<span>校 鐘 記 錄</span><i></i>'}
-        </button></div>`;
-    return `<section class="ledger" aria-label="交更簿">${crest}${slip}
-      <div class="paper-foot"><span>何素蓮</span>
-        <button data-action="prop" data-value="list">${o.list?'睇交更簿':'翻去名冊'}</button>
-      </div></section>`;
+    const o=O(),leaf=(id,html,name)=>`<button class="ink-leaf" data-action="prop" data-value="${id}" aria-label="${name}">${html}</button>`;
+    const left=o.list?`<b>${t('沉梯間　名冊','Roll call')}</b><span>15 · ${t('周伯','Mr Chow')}</span><span>16 · ${t('周太','Mrs Chow')}</span><span>17 · ${t('陳婆婆','Granny Chan')}</span>`:
+      `<b>${t('夜更','Night shift')}　16/09</b><span>${t('停鐘 ＝ 發報','Stopped at bell')}</span><span>${t('櫃鎖　發報原時','Safe · true time')}</span><strong>H H　M M</strong>`;
+    const right=o.list?`<span>${t('等候通知　17 人','17 waiting')}</span><strong>${t('映雯點名','Ying-man tallies')}</strong>`:
+      leaf('fold',o.folded?`<span>${radioMark()} ${t('牆鐘','Wall')} 01:56</span><strong>⌒　⌟　✦</strong>`:`<span class="slip">${radioMark()} ${t('校鐘紙','Clock slip')}</span>`,o.folded?'校鐘記錄':'揭開校鐘紙');
+    return `<div class="open-book" role="group" aria-label="交更簿"><div>${left}</div><div>${right}${leaf('list',o.list?'‹ '+t('交更簿','Shift log'):t('名冊','Roll call')+' ›',o.list?'睇交更簿':'翻去名冊')}</div></div>`;
   }
-  function safePad() {
-    const code=O().code;
-    const keys=['1','2','3','4','5','6','7','8','9','del','0','ok'];
-    return `<div class="lock-pad brass-plate">
-      <span class="plate-title">停 錄 原 時</span>
-      <div class="code-strip" aria-label="${code||'四格空位'}">${series(4,i=>`<b>${code[i]??'·'}</b>`)}</div>
-      <div class="pad-keys">${keys.map(n=>`<button data-action="keypad" data-value="${n}" aria-label="${n==='del'?'刪除一位':n==='ok'?'開鎖':n}">${n==='del'?icon('delete'):n==='ok'?'開':n}</button>`).join('')}</div>
+  function drums(kind,wide) {
+    const safe=kind==='safe',value=safe?O().code.padEnd(4,'0'):O().counter;
+    return `<div class="metal-rollers ${kind}-rollers ${wide?'distant':''}" ${wide?'aria-hidden="true"':''}>
+      ${series(value.length,i=>`<div class="tooth">
+        ${[1,0,-1].map(n=>{
+          if(!n)return `<output>${value[i]}</output>`;
+          const name=safe?t('第'+(i+1)+'位','Digit '+(i+1)):t(i?'個位':'十位',i?'Units':'Tens');
+          const text=String((Number(value[i])+n+10)%10);
+          return wide?`<i>${text}</i>`:`<button data-action="roll" data-value="${i}" data-step="${n}" aria-label="${name+t(n>0?'加一':'減一',n>0?' plus':' minus')}">${text}</button>`;
+        }).join('')}</div>`)}
     </div>`;
   }
-  function census() {
-    return `<div class="census brass-plate"><span class="plate-title">沉梯間　點名</span>
-      <div class="drums">${series(2, i => `<div class="wheel">
-        <button data-action="wheel" aria-label="${i?'個位':'十位'}加一" data-value="${i}">＋</button>
-        <output>${O().counter[i]}</output>
-        <button data-action="wheel" aria-label="${i?'個位':'十位'}減一" data-value="${i+2}">−</button>
-        </div>`)}</div><span>在場總人數</span>
-      <button class="press-latch" data-action="prop" data-value="pull">壓 低 門 柄</button>
-    </div>`;
+  function spinWheel(index,direction) {
+    const o=O(),safe=o.detail==='safe', digits=(safe?o.code.padEnd(4,'0'):o.counter).split('');
+    if(!digits[index])return;
+    digits[index]=String((Number(digits[index])+direction+100)%10);
+    o[safe?'code':'counter']=digits.join('');
+    refreshWheel();
+    play('tap',0,.86+index*.13);save();
+  }
+  function refreshWheel(){
+    const o=O(),v=o.detail==='safe'?o.code.padEnd(4,'0'):o.counter;
+    root.querySelectorAll('.metal-rollers .tooth').forEach((tooth,i)=>{
+      [...tooth.children].forEach((node,k)=>node.textContent=String((Number(v[i])+11-k)%10));
+    });
   }
   function safe(wide) {
     const o=O();
     const hollow = decor('hollow',[541,266,434,430],`<div class="velvet-slot ${o.taken?'empty-cradle':''}">${crank()}</div><div class="inner-label">對讀機　回帶柄</div>`);
     const doorLeaf = decor('steel-front '+(o.opened?'swung':''),[541,266,434,430]);
     let html = (o.opened?hollow:'')+doorLeaf;
+    if(!o.unlocked)html+=drums('safe',wide);
     if (o.unlocked && !o.opened) html+=decor('greenlight',[738,376,55,12]);
     if (wide) return html+hit('safe','行近封存櫃',[500,224,523,520]);
-    if (!o.unlocked) return html;
+    if (!o.unlocked) return html+hit('unlock',t('拉銅柄','Pull brass handle'),[563,425,110,124],'<i class="glint"></i>','grip');
     if (!o.opened) return html+hit('open','拉開櫃門',[551,362,408,249],'<i class="glint"></i>','grip');
     if (!o.taken) return html+hit('take','攞起回帶柄',[610,304,305,308]);
     return html+hit('empty','摸吓凹痕',[597,301,302,298]);
@@ -97,10 +96,10 @@ function createOffice(api) {
     if (visible) {
       html=decor('corridor',[555,151,427,766])+decor('hinged',[555,151,427,766]);
     } else if (wet()) {
-      html=decor('door-light',[545,893,433,56])+(wide?decor('door-digits',[692,472,153,127],`<span>${o.counter.split('').join(' ')}</span>`):'');
+      html=decor('door-light',[545,893,433,56])+drums('door',wide);
     }
     if (visible) return html+hit('walk','行入沉梯間',[562,161,416,742]);
-    if (!wide) return html+hit('pull',wet()?'鐵門把手':'試吓門柄',[797,423,210,232]);
+    if (!wide) return html+hit('pull',wet()?'鐵門把手':'試吓門柄',[859,460,151,162],wet()?'<i class="glint"></i>':'');
     return html+(wide?hit('exit','行近鐵門',[554,154,428,764]):'');
   }
   function windowProps(wide) {
@@ -108,7 +107,7 @@ function createOffice(api) {
     let html=glass(o.wiped, freshMark);
     html+=decor('gauge-needle',[815,494,124,57],`<i style="transform:rotate(${-48+o.turns*24}deg)"></i>`);
     const slot = decor('axle',[844,576,75,75],'<i></i>');
-    html+=slot;
+    html+=slot+decor('chime-label',[662,654,122,39],radioMark()+'02:00');
     if(machine) html+=decor('installed',[783,515,197,197],`<div class="lever-rotor" style="transform:rotate(${o.turns*90}deg)">${crank()}</div>`);
     if(o.turns) html+=decor('paper-ribbon',[778,723,226,202],`<div style="--feed:${o.turns}"><span>16·09·1999</span><span>03 : 17　已發</span><span>− 47 s</span><span>樓 梯　⋯</span></div>`);
     if(wide) return html+hit('glass','行近玻璃',[334,96,865,329])+hit('reader','行近對讀機',[505,435,524,356]);
@@ -121,21 +120,13 @@ function createOffice(api) {
     o.minute=(minute+60)%60;
     root.querySelector('.minute-arm')?.setAttribute('transform','rotate('+6*o.minute+')');
     root.querySelector('.hour-arm')?.setAttribute('transform','rotate('+(90+o.minute/2)+')');
-    const readout=root.querySelector('.clock-adjust output');
-    if(readout)readout.textContent='03:'+String(o.minute).padStart(2,'0');
     play(o.minute===17?'pin':'tap',0,o.minute===17?1.5:1);
-  }
-  function calibration(){
-    return `<div class="clock-adjust">
-      <button data-action="adjust" data-value="-1" aria-label="${t('慢一分鐘','Back one minute')}">−</button>
-      <output>03:${String(O().minute??13).padStart(2,'0')}</output>
-      <button data-action="adjust" data-value="1" aria-label="${t('快一分鐘','Forward one minute')}">＋</button>
-      <button data-action="adjust" data-value="0" aria-label="${t('復位','Reset')}">↺</button>
-    </div>`;
   }
   function desk(wide) {
     const o=O();
-    let html=dial(o.folded?o.minute:13)+decor('ledger-ink',[516,586,488,98],'<span>鯨灣邨　交更記錄</span><i></i><i></i><i></i>');
+    let html=dial(o.folded?o.minute:13);
+    if(o.detail==='log')return html+note();
+    html+=decor('ledger-ink',[516,586,488,98],'<span>鯨灣邨　交更記錄</span><i></i><i></i><i></i>');
     if(!o.folded) html+=decor('dogear',[859,596,110,66]);
     if(wide) return html+hit('log','行近交更簿',[440,542,627,195])+hit('clock','行近掛鐘',[601,77,331,336])+
       hit('flask','摸暖水壺',[981,342,98,200])+hit('lamp','望向枱燈',[307,267,257,184]);
@@ -161,13 +152,8 @@ function createOffice(api) {
     const art=landing?'stairs':o.wall;
     const title=word(titles[o.detail])||walls.find(w=>w.id===o.wall).name;
     const props=landing?'':({window:windowProps,desk,vault:safe,door})[o.wall](wide);
-    const device=o.detail==='log'?note():o.detail==='safe'&&!o.unlocked?safePad():
-      o.detail==='exit'&&wet()&&!o.doorOpen?census():'';
-    const end=landing?`<div class="chapter-end"><p>第一章　／　潮痕以下</p><h2>沉梯間</h2>
-      <p>「媽，今次我數埋自己喇。」</p>
-      <button class="enter-room" data-action="stairs">繼續落樓</button></div>`:'';
     const meta=(wet()?t('沉夜','1999'):t('今夜','2026'))+' · '+title;
-    return `<section aria-label="${meta}" class="office ${wet()?'high-tide':''} ${wide?'wide':'near'} ${o.detail} ${device?'use-device':''} ${effect}">
+    return `<section aria-label="${meta}" class="office ${wet()?'high-tide':''} ${wide?'wide':'near'} ${o.detail} ${effect}">
       ${defs}
       <div class="room-fill" style="background-image:url('assets/${art}.jpg')"></div>
       <div class="camera">
@@ -178,8 +164,7 @@ function createOffice(api) {
           ${wide?decor('pool-light',({desk:[197,133,560,542],window:[720,421,296,186],vault:[470,32,540,394],door:[540,-9,475,228]})[art]):''}
         </div>
       </div>
-      ${device?`<div class="workplane">${device}</div>`:''}
-      ${o.detail==='clock'&&o.folded?calibration():''}${end}${hud(o.detail)}
+      ${hud(o.detail)}
       <div class="chapter-stamp" aria-hidden="true">${wet()?t('一九九九','1999'):t('二〇二六','2026')}　·　${title}</div>
     </section>`;
   }
@@ -202,10 +187,12 @@ function createOffice(api) {
         s=Math.min(W/365,(H-(narrow?132:12))/466);
       }
       if(o.detail==='safe') {
-        s=o.unlocked?Math.min(W/426,(H-16)/473):Math.max(s,Math.min(W/230,H/214));
+        if(o.unlocked)s=Math.min(W/445,(H-25)/475);
+        else{x=728;y=480;s=Math.min((W-26)/382,(H-64)/244,2.16);}
       }
+      if(o.detail==='log'){x=761;y=628;s=Math.min(W/574,(H-54)/235,2.25);}
       if(o.detail==='exit') {
-        if (wet()) {x=772; y=533;s=Math.min(W/311,H/260);}
+        if (wet()) {x=830; y=522;s=Math.min((W-32)/362,(H-65)/260,2.4);}
         else {x=931; y=533;s=Math.min(W/215,H/212);}
       }
       destY=(H-(narrow?24:0))/2;
@@ -267,6 +254,7 @@ function createOffice(api) {
     o.detail=id;
     announce('');
     if(id==='clock') remember('stoppedClock');
+    if(id==='reader')remember('sync');
     if(id==='log') play('page');
     update();
     if(id==='glass'&&!o.wiped) announce('玻璃起晒霧。');
@@ -290,28 +278,23 @@ function createOffice(api) {
   function key(value) {
     const o=O();
     if(o.unlocked) return;
-    const pad=root.querySelector('.lock-pad');
+    const pad=root.querySelector('.safe-rollers');
     if(value==='ok') {
-      if(TideProgress.solve(S(),'safe',o.code)) {
-        play('bolt'); update();
-        announce('門栓鬆咗。');
+      if(TideProgress.solve(S(),'safe',o.code.padEnd(4,'0'))) {
+        o.opened=true;remember('cabinet');play('bolt');play('open',.2);update('opening-safe');
         return;
       }
       play('slam');
-      announce(o.code.length<4?'仲有空格。':'門栓卡住咗。');
-      if(o.code.length===4)o.code='';
-      if(!reduce.matches) pad.animate([{transform:'translateX(-6px)'},{transform:'translateX(5px)'},{transform:'none'}],{duration:165});
+      announce('門栓卡住咗。');
+      if(!reduce.matches) pad.animate([{translate:'-6px'},{translate:'5px'},{translate:'none'}],{duration:165});
     } else {
       if(value==='del')o.code=o.code.slice(0,-1);
       else if(o.code.length<4)o.code+=value;
-      else{announce('四位數字齊喇。');return;}
+      else o.code=value;
       play('tap',0,1+o.code.length*.04);
       announce('');
     }
-    const strip=pad.querySelector('.code-strip');
-    strip.setAttribute('aria-label',o.code||word('四格空位'));
-    [...strip.children].forEach((el,i)=>el.textContent=o.code[i]||'·');
-    save();
+    refreshWheel();save();
   }
   function wind(steps=1, dragged=0) {
     const s=S(),o=O();
@@ -384,7 +367,8 @@ function createOffice(api) {
       case 'pull': pull(); break;
       case 'walk':
         if(!o.doorOpen)return;
-        play('open'); o.crossed=true; approach('landing');break;
+        play('open'); o.crossed=true;o.detail='';api.go('stairs');break;
+      case 'unlock':key('ok');break;
       case 'paper':
         play('page');
         announce(['','一九九九年九月十六號。','凌晨三點十七分，已發出。','中間唔見咗四十七秒。','已發出。但係樓梯嗰欄……點解係空白？'][o.turns]);
@@ -400,23 +384,13 @@ function createOffice(api) {
       case 'empty': announce('絨布畀個銅柄壓到褪晒色。');break;
     }
   }
-  function act(id,value) {
+  function act(id,value,step) {
     switch(id) {
       case 'prop': prop(value);break;
       case 'retreat':back();break;
       case 'turn':turn(Number(value));break;
       case 'switch-time':toggleTime();break;
-      case 'keypad':key(value);break;
-      case 'adjust':adjustClock(Number(value)?(O().minute??13)+Number(value):13);save();break;
-      case 'wheel':{
-        const n=Number(value), i=n%2, digits=O().counter.split('');
-        digits[i]=String((Number(digits[i])+(n<2?1:9))%10);
-        O().counter=digits.join('');
-        root.querySelectorAll('.wheel output')[i].textContent=digits[i];
-        play('tap',0,.9+i*.29);save();break;
-      }
-      case 'stairs':
-        O().detail='';api.go('stairs');break;
+      case 'roll':spinWheel(+value,+step);break;
     }
   }
   function keys(e) {
@@ -437,6 +411,13 @@ function createOffice(api) {
   root.addEventListener('pointerdown', e=>{
     suppressClick=false;
     if(!e.isPrimary||e.button!==0||!e.target.closest('.camera'))return;
+    const roller=e.target.closest('.tooth');
+    if(roller){
+      const index=[...roller.parentElement.children].indexOf(roller);
+      gesture={id:e.pointerId,roller,index,y:e.clientY};
+      e.target.setPointerCapture(e.pointerId);
+      return;
+    }
     const target=e.target.closest('.touch-prop');
     const id=target?.dataset.value;
     const swipe=!O().detail;
@@ -452,6 +433,11 @@ function createOffice(api) {
   root.addEventListener('pointermove',e=>{
     const g=gesture;
     if(!g||e.pointerId!==g.id)return;
+    if(g.roller){
+      const n=Math.trunc((e.clientY-g.y)/23);
+      if(n){g.moved=true;spinWheel(g.index,n);g.y+=n*23;}
+      return;
+    }
     if(g.clock&&Math.hypot(e.clientX-g.x,e.clientY-g.y)>6){
       g.moved=true;
       const m=(Math.round(angle(e,g.rect)*30/Math.PI)+75)%60;
@@ -476,6 +462,7 @@ function createOffice(api) {
     const g=gesture;
     if(!g||e.pointerId!==g.id)return;
     gesture=null;
+    if(g.roller){suppressClick=!!g.moved;return;}
     const dx=e.clientX-g.x,dy=e.clientY-g.y;
     if(g.clock&&g.moved){suppressClick=true;save();}
     else if(g.swipe && Math.abs(dx)>49 && Math.abs(dx)>Math.abs(dy)*1.3) {
