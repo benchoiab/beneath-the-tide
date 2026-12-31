@@ -15,8 +15,9 @@ const TideLang = (() => {
     roster:['Roll call','Line 17','Seventeen neighbours on the landing. Next to Granny Chan, “Ying-man to lead.”|Two staples. I used to pin my name tag here.'],
     child:['My voice','Reader','“Three fives and two. All done, Mum.”|Silence. “And the one holding the pencil?”'],
     eighteen:['Eighteen','Steel door','Seventeen neighbours and me. Someone added my stroke on the other side of the glass.'],
+    sync:['Time signal','Reader · Radio','The radio chimed at 02:00. Mum wrote down the wall time at the same instant.'],
     stoppedClock:['Stopped clock','Signal office','Just past three. The minute hand reads thirteen. 03:13.'],
-    shiftLog:['Shift log','Ho So-lin’s handwriting','The safe takes the true alarm time, four digits, hours first. The wall clock runs four minutes slow.|Mum drew our old ferry rhyme in the margin. Shore, stairs, lamp.'],
+    shiftLog:['Shift log','Ho So-lin’s handwriting','The safe takes the true alarm time, four digits, hours first. The wall clock read 01:56 at the radio chime.|Mum drew our old ferry rhyme in the margin. Shore, stairs, lamp.'],
     cabinet:['Note in the safe','Signal office','Fit the crank to the reader. It brings the night of the flood back into focus. Salt keeps the marks water washes away.|Follow the waterline.'],
     firstEcho:['First echo','16 Sep 1999','Water under the door. Someone knocking behind it. The receipt says SENT, then 47 seconds of silence.'],
     revisedNotice:['Reprinted notice','Landing · 2026','03:17. Alarm delivered to every floor. Evacuation complete.|Under torn tape I can make out “lower floors”. Nothing after it.'],
@@ -31,16 +32,16 @@ const TideLang = (() => {
   };
   for(const [id,[label,meta,lines]] of Object.entries(entries))bind(S.entries[id],{label,meta,lines:lines.split('|')});
   const hints={
-    cabinet:'Turn left from the window. Look under the desk lamp.|Lift the slip in the log. Check the clock. The safe is right of the window.|03:13 plus four minutes. Enter 0317, unlock, then pull the handle.',
+    cabinet:'Turn left from the window. Look under the desk lamp.|Compare the radio time on the reader with the slip in the log. Same instant, different clocks.|03:13 plus four minutes. Set the wheels to 0317. Pull the brass handle.',
     collect:'The bolt is loose.|Open the safe. Check the velvet.|Pull the round handle, then take the crank.',
     reader:'The crank has a crescent tip.|Find the reader under the window.|Select the crank, then tap the crescent socket.',
     submerged:'The crank is fitted.|Wind it. Watch the paper feed.|Turn clockwise once or tap the crank four times.',
     count:'Stay in 1999. Count the marks on the glass.|Wipe the mist. Wait. Who counted the seventeen neighbours?|Set the door counter to 18. Pull the handle.',
     walk:'Face the steel door.|Follow the water.|Tap the open door, then go downstairs.',
-    gate:'Check the tide board in both years.|Pick only places below 5.1 m, lowest first.|Laundry, tea stall, stairs. Pull the gate.',
+    gate:'Check the tide board in both years.|Pick only places below 5.1 m, lowest first.|Tap ◉ laundry, ◇ tea stall, ≋ stairs.',
     tape:'Check the speaker on the landing.|The grille is sealed in 2026.|Switch to 1999. Take the tape inside the speaker.',
     splice:'Fit the tape to the splicer in the vault.|Follow the matching marks. The echo came after the switch.|Select the tape and load it. Mic, switch, echo, sign.',
-    audit:'Inspect the circuit board in both years.|Follow the salt, then read the 2026 plate. Was there a reply?|Backup, tester, silent.',
+    audit:'Inspect the circuit board in both years.|Follow the salt, then read the 2026 plate. Was there a reply?|Join B to 17. Tap the crossed-out bell.',
     letter:'Find three symbols on the drawer.|Check Mum’s ferry rhyme in the shift log.|In 1999, press shore, stairs, lamp.',
     ending:'Answer the phone.|Who gets to hear the calls?|You can return to this choice after the ending.'
   };
@@ -93,7 +94,7 @@ const TideLang = (() => {
   // The unabridged Cantonese clues stay in the notebook.
   const props={
     notice:['Eviction notice','','','仲有人未交匙。','Some keys never came back.','','','The lit flats still have tenants. Someone stamped VACANT over them.'],
-    boxes:['Letterboxes','撳一格，連四邊反轉。跟通告亮燈。','Match the notice. Neighbours flip too.','305 室。鞋帶圖喺信封背。','Flat 305. A lace pattern on the flap.','Try the centre with every light off.','Reset and tap the middle light once.','The form lists only Ho So-lin. Four pale corners where a photograph used to be. Start at the circled hole.'],
+    boxes:['Letterboxes','撳一格，連四邊反轉。跟通告亮燈。','Match the notice. Neighbours flip too.','305 室。鞋帶圖喺信封背。','Flat 305. A lace pattern on the flap.','The numbers count lights in each row and column. Fill the middle row and column.','Reset. Top left, top right, centre, bottom middle.','The form lists only Ho So-lin. Four pale corners where a photograph used to be. Start at the circled hole.'],
     laces:['Red shoe','照信封條線穿鞋帶。','Trace the line on the envelope.','鞋底冇濕。邊個抱過我？','Dry soles. Who carried me?','Start at the top left. Cross the centre on the way back.','1 2 3 6 9 5 7','My name is stitched inside. Three tokens under the insole.'],
     pegs:['Clothesline','紅衫居中，黃褸最右。白襪貼住藍裙右邊。','Red in the middle, yellow last. Socks just right of blue.','每人一票。跟大人食嘅細路免票。','One ticket each. Children eat free.','Which two places still fit the skirt and socks?','Blue skirt, socks, red shirt, scarf, yellow coat.','Five flats. Four, three, two, five and three tickets. My mother’s coat has two left cuffs.'],
     washload:['Rinse cycle','平分八升。揀兩個缸倒水。','Split 8 L equally. Tap from, then to.','聽。係婆婆嘅敲門聲。','Listen. Granny’s knock.','Fill the basin. Tip it into the scoop and keep the two litres left.','A→B, B→C, C→A, B→C, A→B, B→C, C→A.','Heavy, light, light, heavy, light. She had a key but she always knocked.'],
@@ -121,9 +122,9 @@ const TideLang = (() => {
     pillow:['Two pockets','帶走證據，同埋佢把聲。','Take the proof and her voice.','「陳太，幫我睇住阿雯。」','“Mrs Chan, look after her tonight.”','The punched copy goes on the left.','Left, copy. Right, recording.','I unzip the whale, take the recording and sew my key inside. “I’ll never forget her.” The clock jumps six hours.'],
     chart:['Sunken bus stop','由最高嗰站開始排。','Order the stops as the tide falls.','黑漆下面，仲有一站。','One more stop under the paint.','Use the heights on the tide board. Start above the water.','Roof, stairs, tea stall, laundry.','“Work boat. Block B only. Disconnect, test, clear.” Three holes in the corner.'],
     ringbuoy:['Lifebuoy','沿繩解開九個結。','Trace all nine knots.','「千祈唔好插落 17！」','“Never plug into 17!”','Down the left, up the middle, down the right.','1 4 7 8 5 2 3 6 9','A short threaded pipe inside the buoy. It fits the pump.'],
-    valves:['Water pressure','每支針會帶動右邊嗰支。','Each dial turns the next one too.','警鐘線拆咗去駁水泵，一直冇駁返。','They never reconnected the alarm.','Two turns on the left get the centre right. The last dial turns the first.','Reset. Left +2, right +5.','June 1999. Alarm cable borrowed for a temporary pump. Due back in two weeks. Still missing in September.'],
-    pipe:['Broken pipe','扭通喉管，放水入禮堂。','Route water to the hall.','粉筆盒底，刻住座位表。','A seating plan under the chalk box.','Water enters from above and leaves below.','└ ─ ─ ┐','The middle row is full. Front left and back right are taken.'],
-    chairs:['Folding chairs','跟粉筆盒，翻起有人坐嘅凳。','Match the chalk box seating plan.','風暴前十五日，名冊已經寫住「空置」。','Marked vacant before the storm.','Full middle row. Two opposite corners.','1 4 5 6 9','1 September. All flats reclaimed. Nobody living here. They had moved us out on paper.'],
+    valves:['Water pressure','每支針會帶動右邊嗰支。','Each dial turns the next one too.','警鐘線拆咗去駁水泵，一直冇駁返。','They never reconnected the alarm.','Two numbers total nine and differ by five. In is higher. Out is the difference.','Reset. Left +2, right +5.','June 1999. Alarm cable borrowed for a temporary pump. Due back in two weeks. Still missing in September.'],
+    pipe:['Broken pipe','扭通喉管，放水入禮堂。','Route water to the hall.','粉筆盒底，剩低半張座位表。','Half a seating plan under the chalk box.','Water enters from above and leaves below.','└ ─ ─ ┐','The water took half the plan. Five people. Granny could read it upside down. It looked the same either way.'],
+    chairs:['Folding chairs','五個人。座位圖轉半圈都一樣。','Five seats. Same pattern upside down.','風暴前十五日，名冊已經寫住「空置」。','Marked vacant before the storm.','Pair each chair with its opposite. Which chair has no partner?','1 4 5 6 9','1 September. All flats reclaimed. Nobody living here. They had moved us out on paper.'],
     board:['Work order','印返底紙上三道工序。','Stamp the three jobs on the copy.','試掣信號送返原機。站牌後有道門。','The test looped back. A door behind the stop.','Remember the sewing machine and the bus stop.','Disconnect, test, clear.','Every backup line ran to the same tester. Seven other blocks were filed as vacant too. Behind the sign, try Mum’s ferry rhyme.'],
     hatch:['Hidden door','阿媽教我，過海點數？','Mum’s ferry rhyme.','水面企咗起身。','The sea stands upright.','Check the corner of the shift log.','Shore, stairs, lamp.','A tiny light beyond the water. I slip off my shoes. Someone is asleep in there.'],
     whale:['The whale','','','佢個肚有條拉鏈。','A zip along its belly.','','','Mum’s key is still there. The lamp blinks with the bubbles. Two short, one long, three short.'],

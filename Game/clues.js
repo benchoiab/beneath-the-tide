@@ -42,9 +42,9 @@ const TideClues=(()=>{
     const diagrams={boxes:'0125846',rice:'2584630',boat:'630147852',ringbuoy:'036741258'};
     let html=diagrams[id]?sketch(diagrams[id]):pulses[id]?signal(id,interactive):'';
     if(!html)switch(id){
-      case 'notice':html=grid('010111010');break;
+      case 'notice':html='<div class="occupancy"><i></i><b>1</b><b>3</b><b>1</b>'+[1,3,1].map(n=>'<b>'+n+'</b><i></i><i></i><i></i>').join('')+'</div>';break;
       case 'bag':html=grid('101010101',true);break;
-      case 'pipe':html=grid('100111001');break;
+      case 'pipe':html=`<div class="torn-plan" aria-label="${t('第一行左，第二行左。其餘被水浸爛。','Front left and middle left occupied. The rest is missing.')}">${grid('100100000')}<b>↻ 180°</b></div>`;break;
       case 'sleeve':html=[1,3,0,2,5].map(button).join('');break;
       case 'pegs':html=[4,3,2,5,3].map(n=>`<span class="ticket">${n}</span>`).join('');break;
       case 'mat':html='<b>7　1　4</b><span class="mirror-mark">↔</span>';break;

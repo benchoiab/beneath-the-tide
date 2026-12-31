@@ -3,7 +3,7 @@ import {copyFileSync, mkdirSync, readFileSync, writeFileSync} from 'node:fs';
 const root = new URL('./Game/',import.meta.url);
 const out = new URL('./SafariSite/dist/',import.meta.url);
 const text = file => readFileSync(new URL(file.split('?')[0],root),'utf8');
-const files = ['locale.js','clues.js','index.html','office.css','voyage.css','voyage.js','chapters.js','styles.css','game.js','story.js','progress.js','scenery.js','office.js','sound.js'];
+const files = ['surfaces.css','inroom.js','locale.js','clues.js','index.html','office.css','voyage.css','voyage.js','chapters.js','styles.css','game.js','story.js','progress.js','scenery.js','office.js','sound.js'];
 const art = ['window','vault','door','desk','stairs','archive','cover','dawn','mail','wash','gate','loop','call','landing','kitchen','sew','bed','deep','pump','hall','secret'].map(id=>'assets/'+id+'.jpg');
 const sounds = ['assets/foley.mp3','assets/rain.mp3'];
 const fonts = ['assets/tide-brush.woff2','assets/tide-hand.woff2'];

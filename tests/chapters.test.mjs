@@ -13,7 +13,7 @@ function open(save=null) {
 }
 // Replay the actual player inputs, not the stored puzzle solutions.
 const moves={
- boxes:'4',laces:'0125846',pegs:'31042',washload:'01 12 20 12 01 12 20',mat:'5171',rap:'10010',buzzer:'305417',
+ boxes:'0247',laces:'0125846',pegs:'31042',washload:'01 12 20 12 01 12 20',mat:'5171',rap:'10010',buzzer:'305417',
  ball:'1001',ring:'503',face:'213',first:'2',hose:'112',breath:'0110',second:'0',boat:'630147852',cross:'02120212',
  rice:'01 12 20 12 20 12 01 12 20',steam:'10201',sleeve:'2584630',mirror:'31024',machine:'549',bag:'024',stars:'012345678',pillow:'12',
  chart:'1302',ringbuoy:'036741258',valves:'205',pipe:'0112',chairs:'03458',board:'230',hatch:'240',wick:'001000',mike:'121',
