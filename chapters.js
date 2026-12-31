@@ -13,7 +13,8 @@ const TideChapters = (() => {
     {name:'誰在數數', rooms:['window','desk','door','vault'], exit:'hand', time:'清拆前　最後一更', enter:'返去報訊室',
      intro:['我咳咗一啖海水。手背上面撻熨斗印冇咗。','窗外仲有一隻艇未開。艇上個老人家用電筒照過嚟。','佢唔係等警報。佢等緊我答佢。']},
   ];
-  const number=n=>'第'+'〇一二三四五六'[n]+'章';
+  let english=false;
+  const number=n=>english?'Chapter '+n:'第'+'〇一二三四五六'[n]+'章';
   const puzzles={};
   const seq=(choices,goal,extra={})=>({type:'seq',choices:choices.split(' '),goal,...extra});
   const wheels=(labels,values,goal,extra={})=>({type:'wheel',labels:labels.split(' '),values:values.split(' '),goal,...extra});
@@ -33,7 +34,7 @@ const TideChapters = (() => {
   // II. A fourth family member does not have to be another tenant.
   add('notice','mail','遷出通告','',{type:'read'},'','','',
     '乙座三樓　／　未交匙單位|門牌每行三戶，由左至右排。第一行淨係中間仲有燈。第二行三戶都有人。第三行同第一行一樣。|管理處用紅筆寫住「已清空」。兩個字下面，仲有啲鉛筆膠碎。');
-  add('boxes','mail','信箱入面嘅九盞燈','',lights('010111010'),'撳一個箱扣，連上下左右嘅燈都會反轉。對返通告入面未交匙嘅單位。','由全黑試吓撳最中間，睇清楚邊幾盞一齊着。','復位後淨係撳中間一格，然後拉開。',
+  add('boxes','mail','信箱入面嘅九盞燈','',lights('010111010'),'撳一個箱扣，連上下左右嘅燈都會反轉。對返通告入面未交匙嘅單位。','由全黑試吓撳最中間，睇清楚邊幾盞一齊着。','復位後淨係撳中間一格。',
     '三〇五室。信封封口黐住一把細細嘅拆線刀。|分戶紙上寫住「何素蓮，一人」。背面原本仲黐住一張相，四角白過中間。|一條鞋帶畫喺封口，起點係左上。向右行兩格，向下兩格，打斜返中心，再向左落。',{take:'拆線刀',verb:'拉開'});
   add('laces','mail','落單嘅紅鞋','boxes',thread('0125846',{cloth:'shoe'}),'穿返七個鞋孔。最舊嗰截線頭喺左上。','信封背面條線有兩個直角，再斜穿中心。','由左上開始，順序撳 1、2、3、6、9、5、7。','鞋舌入面縫住「何映雯」。鞋底夾住三粒洗衫代幣。|鞋底係乾嘅。鞋面有水。邊個抱過我？',{take:'洗衫代幣',verb:'索實鞋帶'});
   add('pegs','wash','晾衫繩','boxes',seq('紅衫 白襪 黃褸 藍裙 綠巾','31042',{cloth:'rack'}),'解開衫腳啲結，照原本次序掛返。紅衫正中，白襪貼住藍裙右邊，黃褸最右，綠巾唔挨藍裙。','中間畀紅衫佔咗，剩低邊兩個相連嘅位畀藍裙同白襪？','藍裙、白襪、紅衫、綠巾、黃褸。','紅衫入面收埋一張過底紙。|三樓五戶，各有四、三、二、五、三個人。每人派一張飯票。小童跟大人食，唔派飛。|阿媽件黃褸件衫腳，點解有兩個左袖口？',{use:'boxes',verb:'拉直條繩'});
@@ -143,20 +144,24 @@ const TideChapters = (() => {
   const target=(v,opt=false)=>Object.values(puzzles).find(p=>p.chapter===v.chapter && !!p.optional===opt&&!v.done[p.id]&&p.type!=='read'&&!blocked(v,p));
   function job(s,extra=false) {
     const v=s.voyage;
+    const en=english;
     if(v.chapter===1) {
       const o=TideProgress.objective(s);
+      if(s.audited&&en)return {key:'phone',text:'The phone is ringing.',hints:['Records vault.','Try the circuit board.','Answer the phone.']};
       if(s.audited)return {key:'phone',text:'查核完成。電話響喇。',hints:['去覆寫室。','撳回路板。','撳「接電話」去第二章。']};
-      return {...o,hints:TideStory.hints[o.key]};
+      const jobs={cabinet:'Find the alarm time.',collect:'Look inside the safe.',reader:'Fit the crank.',submerged:'Rewind the reader.',count:'Count everyone.',walk:'Go through the door.',gate:'Open the floodgate.',tape:'Find Mum’s tape.',splice:'Repair the tape.',audit:'Trace the alarm.'};
+      return {...o,text:en?jobs[o.key]:o.text,hints:TideStory.hints[o.key]};
     }
-    if(extra&&v.done.hatch&&!v.done.whale)return {key:'whale',text:'去燈房。',hints:['再試吓站牌背面。','入面有道舷窗。','入去燈房，撳舷窗外面條鯨。']};
+    if(extra&&v.done.hatch&&!v.done.whale)return en?{key:'whale',text:'Lamp room',hints:['Try the hidden door.','Look through the porthole.','Tap the whale.']}:{key:'whale',text:'去燈房。',hints:['再試吓站牌背面。','入面有道舷窗。','入去燈房，撳舷窗外面條鯨。']};
     const current=puzzles[v.focus];
     const p=!extra&&current&&!v.done[current.id]&&!blocked(v,current)&&current.type!=='read'?current:target(v,extra);
     if(!p) {
       const exit=puzzles[chapters[v.chapter].exit];
+      if(en){const text=v.chapter===6?'File the evidence.':'Go to the next chapter.';return {key:exit.id+'-exit',text,hints:['All clues found.',rooms[exit.art][0]+' · '+exit.name,text]};}
       const place=v.chapter===6?'按「交出檔案」。':'跟住下一章嘅入口行。';
       return {key:exit.id+'-exit',text:place,hints:['呢章嘅線索齊喇。','返去'+rooms[exit.art][0]+'嘅'+exit.name+'。',place]};
     }
-    const h='去'+rooms[p.art][0]+'，睇吓「'+p.name+'」。';
+    const h=en?rooms[p.art][0]+' · '+p.name:'去'+rooms[p.art][0]+'，睇吓「'+p.name+'」。';
     return {key:p.id,text:h,hints:[h,p.clue,p.solution]};
   }
   function make(p) {
@@ -206,5 +211,5 @@ const TideChapters = (() => {
     TideProgress.remember(s,id);
     return true;
   }
-  return {chapters,number,puzzles,rooms,legacy,title,fresh,restore,jump,next,point,blocked,target,job,make,move,solve};
+  return {setEnglish:value=>{english=value;},chapters,number,puzzles,rooms,legacy,title,fresh,restore,jump,next,point,blocked,target,job,make,move,solve};
 })();

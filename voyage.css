@@ -180,3 +180,101 @@
 .between .script:has(p:not(:empty)+p:not(:empty)){font-size:clamp(17px,1.8vw,20px)}
 .view .floor-number{left:34%;top:30%;font-size:calc(38 * var(--u))}
 @media(prefers-reduced-motion:reduce){.voyage *{animation:none!important}}
+/* Controls keep their size across both scripts. */
+#game .language,#panel .language{pointer-events:auto;min-height:46px;padding:0 15px;color:#f4d8a8;border:1px solid #be9c6799;border-radius:4px;background:#091717cd;font:500 16px var(--sans);letter-spacing:.02em}
+#game .front-tools .language{align-self:center}
+#panel .language{text-align:left}
+html:lang(en){--sans:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;--hand:Georgia,serif;--title:Georgia,serif;line-break:auto}
+html:lang(en) .front-title h1{font:normal clamp(46px,min(10vw,14.5dvh),130px)/.98 Georgia,serif;letter-spacing:-.04em;margin: .24em 0 .18em -.025em}
+html:lang(en) .subtitle{display:none}
+html:lang(en) .episode,html:lang(en) .preamble{letter-spacing:.025em}
+html:lang(en) #game .enter-room{letter-spacing:.035em;padding-inline:23px}
+html:lang(en) .paper-head,html:lang(en) .paper-print,html:lang(en) #game .paper-print .carbon,html:lang(en) .gadget h2,html:lang(en) .gadget,html:lang(en) .panel-header h2{letter-spacing:0}
+html:lang(en) .ledger .pen{font-style:italic;font-weight:400}
+html:lang(en) .inter-copy h1{letter-spacing:-.025em}
+html:lang(en) .map-grid button{line-height:1.2}
+html:lang(en) .answers .keys{flex-wrap:nowrap}
+html:lang(en) #game .answers .key{white-space:normal;line-height:1.15;overflow-wrap:anywhere;padding:6px 3px}
+html:lang(en) #game .room-tools .time-switch{letter-spacing:0;padding:0 9px}
+@media(max-width:680px) and (orientation:portrait){html:lang(en) .front-title h1{font-size:min(18vw,10.6dvh)}}
+@media(max-height:450px) and (orientation:landscape){html:lang(en) .front-title h1{font-size:12dvh}html:lang(en) .ledger{font-size:15px}}
+.time-sample{font:700 19px var(--mono);color:#703526;letter-spacing:3px}
+.clock-adjust{display:flex;align-items:center;gap:5px;position:absolute;z-index:2;bottom:calc(11dvh + var(--bottom));left:50%;transform:translateX(-50%);padding:6px;background:#241b13ec;border:2px ridge #d3a666;box-shadow:0 7px 16px #100905a6}
+#game .clock-adjust button{min-height:44px;min-width:44px;font-size:22px;background:linear-gradient(135deg,#f3d28d,#af804b);color:#342511;border-radius:3px}
+.clock-adjust output{color:#ffcc76;font:22px var(--mono);padding:5px 10px;text-shadow:0 0 10px #ee933f}
+@media(max-height:530px) and (orientation:landscape){.clock-adjust{left:var(--left);transform:none;bottom:var(--bottom);display:grid;grid-template-columns:auto auto}.clock-adjust output{grid-row:1;grid-column:1/3}.clock-adjust button:last-child{grid-column:1/3}}
+.tape-strip,.tape-strip>span{display:flex;align-items:center;justify-content:space-between;gap:4px}
+.tape-strip{color:#682b17;background:linear-gradient(130deg,#e0bb7b,#ffebbc,#e2bd7d);font:700 15px var(--mono);padding:8px 6px;border-block:4px dotted #46352499}
+.tape-strip i{width:5px;height:5px;border-radius:50%;background:#52321a}
+.tape-strip .hole1{transform:translateY(-4px);box-shadow:0 8px #52321a}
+.tape-fragment[aria-pressed=true] .tape-strip{opacity:.46}
+#panel .tape-fragment{min-height:76px}
+#panel .tape-options{grid-template-columns:1fr 1fr}
+@media(max-width:450px){.tape-strip i:nth-child(even){display:none}.tape-strip{font-size:13px}.tape-meta>span{letter-spacing:0}.tape-fragment{padding:7px 4px}.tape-strip>span{gap:3px}}
+.inter-copy .script{min-height:0;margin:1.1em 0 1.7em}
+.gadget .inscription{text-align:center;line-height:1.42}
+.gadget.letter{width:min(100%,400px);padding:clamp(16px,3vh,28px);transform:rotate(-1deg)}
+.letter .evidence{text-align:center;font:700 19px/1.5 var(--hand)}
+.letter .evidence p{margin:10px 0}
+.imprint{display:flex;align-items:center;justify-content:center;gap:9px;color:#683a1d;font:700 19px/1.3 var(--hand);margin:10px auto;padding:8px;max-width:100%;letter-spacing:.01em}
+.inscription .imprint,.record .imprint{width:fit-content;min-width:86px;background:linear-gradient(135deg,#f8e7bf,#e4c082);transform:rotate(-2deg);box-shadow:1px 4px 8px #17130699,inset 0 0 9px #ab80394d;border-radius:1px}
+.imprint svg{width:min(15dvh,128px);height:auto}
+.inscription .imprint svg{width:min(10vh,80px)}
+.print-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;transform:skewY(-2deg)}
+.print-grid span{display:grid;place-items:center;width:27px;height:25px;border:1px solid #8a6442}
+.print-grid .ink{background:#844028;color:#ffe9b9}
+.imprint .ticket{font:25px Georgia;border:1px dashed #863416;padding:4px 7px;box-shadow:inset 0 0 0 2px #a946222e}
+.mirror-mark{border-left:2px solid #853812;padding-left:14px;font-size:30px}
+.mini-face{width:49px;height:49px;border:3px double #5a3119;border-radius:50%;position:relative;background:radial-gradient(#542c14 9%,transparent 10%)}
+.mini-face:after{position:absolute;content:'';width:3px;height:43%;background:#632f19;bottom:50%;left:calc(50% - 1px);transform-origin:bottom;transform:rotate(var(--angle))}
+.beat-strip{display:flex;align-items:center;gap:3px}
+.beat-strip i{font:24px/36px Georgia;min-width:25px;color:#5d261c;text-align:center}
+.beat-strip .lit{background:#73351d;border-radius:5px;color:#fff2aa;box-shadow:0 0 11px 4px #ffb834}
+#game .gadget [data-action=v-play]{font-size:18px;margin-right:5px;border-radius:50%}
+#game .gadget.box .screw-btn{font:24px Georgia;padding:5px 10px}
+.gadget footer>div{flex-wrap:wrap}
+#game .gadget :is(.embroider,.jugs,.rack),#game .gadget :is(.embroider,.jugs,.rack) button{touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
+.gadget .dragging{position:relative;z-index:5;opacity:.9}
+#game .gadget .rack{flex-wrap:nowrap;gap:3px;margin-block:34px 26px}
+#game .gadget .rack .key{background:transparent;border:none;box-shadow:none;display:grid;place-items:start center;height:auto;min-width:0;padding:0;margin-top:0}
+#game .gadget .rack .key[aria-pressed=true]:before{background:linear-gradient(90deg,#8a4725,#ffedab);box-shadow:0 0 9px 2px #ffca6f}
+.rack svg{width:100%;filter:drop-shadow(2px 5px 3px #0c0908a8)}
+.sewn{display:inline-grid;place-items:center;width:clamp(32px,10vw,48px);aspect-ratio:1;background:var(--thread);color:#fffaf0;text-shadow:0 1px 4px #050507;border:3px ridge #fff5d85c;border-radius:50%;box-shadow:inset 1px -2px 6px #130a0766,1px 2px 4px #1c09047a;font:15px Georgia}
+.grooves .sewn{width:28px}
+#game .gadget .buttons{flex-wrap:nowrap}
+#game .gadget .buttons .key{background:none;border:none;box-shadow:none;min-width:40px}
+#game .gadget .buttons .key[aria-pressed=true]{opacity:.35}
+.keys .key b,.keys .key span{display:block}
+#game .gadget .key .sewn{display:inline-grid}
+#game .gadget .rhythm .key{width:clamp(66px,17vw,84px);padding:0;font-size:14px}
+.rhythm b,.key b{font-size:20px;line-height:1.35}
+.gauges b{margin:6px auto;aspect-ratio:1;width:92%;max-width:94px;border-radius:50%;border:4px ridge #9c8059;display:grid;place-items:end center;background:radial-gradient(#6b2617 5%,transparent 6%),radial-gradient(#ffedbc 59%,transparent 60%),repeating-conic-gradient(#735337 0 2deg,#efcc8e 2deg 9deg)}
+.gauges b span{position:relative;font-size:21px;background:#e3bd7b;border:1px solid #624225;padding:0 6px;line-height:1.05;margin-bottom:10%}
+.gauges .needle{bottom:50%;height:46%;background:#8c2e1a}
+.object-rice .jugs i{background:linear-gradient(to top,#d9b878 var(--level),#27221c var(--level))}
+.jugs i{transform-origin:bottom center}
+.chair{position:relative;width:26px;height:26px;border:2px solid currentColor;border-radius:4px 4px 0 0;box-shadow:0 3px 0 currentColor,inset 0 -6px 0 currentColor;margin:0 auto}
+.rebound{display:flex;height:135px;justify-content:space-between;background:linear-gradient(#05131980,#09130d99),repeating-linear-gradient(90deg,#4b503c 0 2px,#2a362c 3px 14%)}
+#game .gadget .rebound button{z-index:1;width:45%;background:none;border:none;box-shadow:none;color:#ffeac3a6;font:36px Georgia}
+.filament{margin:5px auto 18px;width:54px;height:54px;border:3px ridge #be9859;border-radius:50%;background:radial-gradient(at 37% 25%,#f7f2cb,#835d2680 12%,#483416 41%,#251b0e);box-shadow:0 5px 4px #100904}
+.filament i{display:block;width:100%;height:100%;border-radius:50%;opacity:0;background:#fff9bd;box-shadow:0 0 33px 9px #ffdd65}
+.object-board .grooves b{font-size:14px}
+@media(max-height:550px) and (orientation:landscape){.gadget.letter{width:min(100%,526px);padding:12px 16px}.letter .imprint{margin-block:3px;padding:3px}.inscription .imprint svg{width:56px}.inscription .imprint{padding:4px}.gadget .inscription{margin:7px 0}.gadget .print-grid span{width:21px;height:19px}.filament{width:40px;height:40px;margin:3px auto 10px}.gadget footer>div{gap:4px}.beat-strip i{font-size:19px;min-width:16px}}
+.imprint .tallies{font:bold 22px Georgia;letter-spacing:1px;transform:skew(-8deg);position:relative}
+.tallies:before{position:absolute;content:"";height:2px;background:currentColor;top:45%;left:0;width:1.3em;box-shadow:2.52em 0,5em 0}
+.tallies em{color:#c13c1d;animation:appear .9s}
+@media(prefers-reduced-motion:reduce){.tallies em{animation:none}}
+.gadget.letter .evidence strong{margin:5px}
+.gadget .object-cross .key{font-size:14px}
+.gadget.object-cross .key{padding:0}
+.gadget .keys.rack svg{pointer-events:none}
+.gadget.object-mat .tumblers>div:nth-child(2){margin-left:5px}
+.gadget.object-mat .tumblers>div:nth-child(3){margin-right:5px}
+html:lang(en) #panel .panel-body li{letter-spacing:0}
+html:lang(en) #panel .menu-actions button{letter-spacing:0}
+html:lang(en) .inter-copy b{letter-spacing:.02em}
+html:lang(en) .inter-copy{overflow-wrap:break-word}
+html:lang(en) #game .street,html:lang(en) #game .passage{padding-inline:8px;font-size:15px}
+@media(max-width:365px){#game .voyage .street:before{display:none}}
+
+

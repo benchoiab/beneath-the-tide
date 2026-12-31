@@ -2,7 +2,7 @@ function createOffice(api) {
   const {hit, decor, icon, glass, mist, reflect, crank, defs, dial, rain, surface, series} = TideScenery;
   const {save, render, announce} = api;
   const walls = TideStory.rooms[0].walls;
-  const S = api.state;
+  const S = api.state, {t,word}=TideLang;
   const O = () => S().office;
   const wet = () => S().phase === 'submerged';
   const play = TideSound.play;
@@ -26,12 +26,12 @@ function createOffice(api) {
   function cover() {
     return `<section class="threshold" aria-label="潮痕以下">
       <div class="shore"></div>${rain(72)}<div class="shore-shadow"></div>
-      <div class="front-tools">${tool('instructions','點樣玩',icon('help'),'help-tool')}${soundButton()}</div>
+      <div class="front-tools">${TideLang.toggle()}${tool('instructions','點樣玩',icon('help'),'help-tool')}${soundButton()}</div>
       <div class="front-title">
         <div class="episode"><i></i>鯨灣邨<span>全六章</span></div>
-        <h1>潮痕以下</h1>
+        <h1>${t('潮痕以下','Beneath<br>the Tide')}</h1>
         <p class="subtitle" lang="en">BENEATH THE TIDE</p>
-        <p class="preamble">清拆前一晚，報訊室傳出咗<br>我細個把聲。</p>
+        <p class="preamble">${t('報訊室傳出我細個把聲。','That voice on the radio.<br>It’s mine. I’m nine.')} </p>
         <div class="enter-buttons">
           <button data-action="begin" class="enter-room">${icon('key')}${S().started?'繼續調查':'推門入去'}</button>
           ${S().started ? '<button data-action="reset-prompt" class="front-reset">重新開始</button>':''}
@@ -49,10 +49,10 @@ function createOffice(api) {
       <b>共十七名街坊，等候通知。</b>
       <p class="pen">畀映雯帶隊。<br>佢話今晚要自己點名。</p></div>`:`
       <div class="paper-print"><h2>夜更　交更簿</h2>
-        <p>警報一發出，牆鐘就停咗。</p>
-        <p>封存櫃用發報原時上鎖。<br>凌晨，先時後分，共四格。</p>
+        <p>警報一響，鐘就停。</p>
+        <p>封存櫃　發報原時<br><span class="time-sample">H H　M M</span></p>
         <button data-action="prop" data-value="fold" class="carbon ${o.folded?'lifted':''}" aria-label="${o.folded?'校鐘記錄':'揭開校鐘紙'}">
-          ${o.folded ? '<span class="pen">牆鐘慢咗四分鐘。<br>阿雯記住　岸・梯・燈</span>':'<span>校 鐘 記 錄</span><i></i>'}
+          ${o.folded ? '<span class="pen">慢 4 分鐘<br><span>⌒　⌟　✦</span><br>岸　梯　燈</span>':'<span>校 鐘 記 錄</span><i></i>'}
         </button></div>`;
     return `<section class="ledger" aria-label="交更簿">${crest}${slip}
       <div class="paper-foot"><span>何素蓮</span>
@@ -116,21 +116,38 @@ function createOffice(api) {
     return html+(o.turns?hit('paper','睇吓紙帶',[800,722,185,151]):'')+hit('mic','聽喇叭',[592,455,186,213])+
       hit('crank',machine?'轉動回帶柄':'半月形銅槽',[791,525,196,185],machine?'':'<i class="glint"></i>','drive');
   }
+  function adjustClock(minute){
+    const o=O();
+    o.minute=(minute+60)%60;
+    root.querySelector('.minute-arm')?.setAttribute('transform','rotate('+6*o.minute+')');
+    root.querySelector('.hour-arm')?.setAttribute('transform','rotate('+(90+o.minute/2)+')');
+    const readout=root.querySelector('.clock-adjust output');
+    if(readout)readout.textContent='03:'+String(o.minute).padStart(2,'0');
+    play(o.minute===17?'pin':'tap',0,o.minute===17?1.5:1);
+  }
+  function calibration(){
+    return `<div class="clock-adjust">
+      <button data-action="adjust" data-value="-1" aria-label="${t('慢一分鐘','Back one minute')}">−</button>
+      <output>03:${String(O().minute??13).padStart(2,'0')}</output>
+      <button data-action="adjust" data-value="1" aria-label="${t('快一分鐘','Forward one minute')}">＋</button>
+      <button data-action="adjust" data-value="0" aria-label="${t('復位','Reset')}">↺</button>
+    </div>`;
+  }
   function desk(wide) {
     const o=O();
-    let html=dial()+decor('ledger-ink',[516,586,488,98],'<span>鯨灣邨　交更記錄</span><i></i><i></i><i></i>');
+    let html=dial(o.folded?o.minute:13)+decor('ledger-ink',[516,586,488,98],'<span>鯨灣邨　交更記錄</span><i></i><i></i><i></i>');
     if(!o.folded) html+=decor('dogear',[859,596,110,66]);
     if(wide) return html+hit('log','行近交更簿',[440,542,627,195])+hit('clock','行近掛鐘',[601,77,331,336])+
       hit('flask','摸暖水壺',[981,342,98,200])+hit('lamp','望向枱燈',[307,267,257,184]);
-    if(o.detail==='clock') return html+hit('listen','貼近掛鐘聽',[601,74,334,325]);
+    if(o.detail==='clock') return html+hit('listen',o.folded?t('撥動分針','Turn minute hand'):'貼近掛鐘聽',[601,74,334,325]);
     return html;
   }
   function hud(detail) {
     const o=O(), s=S(), held=TideProgress.inventory(s);
     const direction=offset=>walls[(walls.findIndex(w=>w.id===o.wall)+offset+4)%4];
     const nav=detail ? tool('retreat','退後',icon('down'),'retreat') :
-      tool('turn','向左轉去'+direction(-1).name,icon('left'),'turn turn-left','data-value="-1"')+
-      tool('turn','向右轉去'+direction(1).name,icon('right'),'turn turn-right','data-value="1"');
+      tool('turn',t('向左轉去','Turn left to ')+direction(-1).name,icon('left'),'turn turn-left','data-value="-1"')+
+      tool('turn',t('向右轉去','Turn right to ')+direction(1).name,icon('right'),'turn turn-right','data-value="1"');
     const phase=s.echo && detail!=='landing' ? tool('switch-time',wet()?'撥返今夜':'撥去沉夜',`<i class="flip"></i>${wet()?'沉夜':'今夜'}`,'time-switch') : '';
     const items=held.map(id=>tool('item',TideStory.items[id].label,id==='handle'?crank():TideStory.items[id].label,
       'pocket-item',`data-value="${id}" aria-pressed="${api.selected()===id}"`)).join('');
@@ -142,14 +159,14 @@ function createOffice(api) {
   function stage() {
     const o=O(), wide=!o.detail, landing=o.detail==='landing';
     const art=landing?'stairs':o.wall;
-    const title=titles[o.detail]||walls.find(w=>w.id===o.wall).name;
+    const title=word(titles[o.detail])||walls.find(w=>w.id===o.wall).name;
     const props=landing?'':({window:windowProps,desk,vault:safe,door})[o.wall](wide);
     const device=o.detail==='log'?note():o.detail==='safe'&&!o.unlocked?safePad():
       o.detail==='exit'&&wet()&&!o.doorOpen?census():'';
     const end=landing?`<div class="chapter-end"><p>第一章　／　潮痕以下</p><h2>沉梯間</h2>
       <p>「媽，今次我數埋自己喇。」</p>
       <button class="enter-room" data-action="stairs">繼續落樓</button></div>`:'';
-    const meta=`${wet()?'沉夜':'今夜'}・${title}`;
+    const meta=(wet()?t('沉夜','1999'):t('今夜','2026'))+' · '+title;
     return `<section aria-label="${meta}" class="office ${wet()?'high-tide':''} ${wide?'wide':'near'} ${o.detail} ${device?'use-device':''} ${effect}">
       ${defs}
       <div class="room-fill" style="background-image:url('assets/${art}.jpg')"></div>
@@ -162,8 +179,8 @@ function createOffice(api) {
         </div>
       </div>
       ${device?`<div class="workplane">${device}</div>`:''}
-      ${end}${hud(o.detail)}
-      <div class="chapter-stamp" aria-hidden="true">${wet()?'一九九九':'二〇二六'}　·　${title}</div>
+      ${o.detail==='clock'&&o.folded?calibration():''}${end}${hud(o.detail)}
+      <div class="chapter-stamp" aria-hidden="true">${wet()?t('一九九九','1999'):t('二〇二六','2026')}　·　${title}</div>
     </section>`;
   }
 
@@ -292,7 +309,7 @@ function createOffice(api) {
       announce('');
     }
     const strip=pad.querySelector('.code-strip');
-    strip.setAttribute('aria-label',o.code||'四格空位');
+    strip.setAttribute('aria-label',o.code||word('四格空位'));
     [...strip.children].forEach((el,i)=>el.textContent=o.code[i]||'·');
     save();
   }
@@ -377,7 +394,7 @@ function createOffice(api) {
         if(S().echo) {remember('child');save();announce('「攞住支筆嗰個呢？」');}
         else announce('喇叭入面有電流聲。');
         break;
-      case 'listen': if(wet())play('tap');announce(wet()?'秒針郁緊……但係行唔出嗰一秒。':'停咗。連一下滴答聲都冇。');break;
+      case 'listen': if(o.folded){adjustClock((o.minute??13)+1);save();break;}if(wet())play('tap');announce(wet()?'秒針郁緊……但係行唔出嗰一秒。':'停咗。連一下滴答聲都冇。');break;
       case 'flask': announce(wet()?'壺蓋燙手。阿媽啱啱裝過水。':'上次飲過呢壺涼茶，係廿七年前。');break;
       case 'lamp': play('tap');remember('lampshade');save();announce('枱燈明明冇插蘇。電線點解駁去牆鐘？');break;
       case 'empty': announce('絨布畀個銅柄壓到褪晒色。');break;
@@ -390,6 +407,7 @@ function createOffice(api) {
       case 'turn':turn(Number(value));break;
       case 'switch-time':toggleTime();break;
       case 'keypad':key(value);break;
+      case 'adjust':adjustClock(Number(value)?(O().minute??13)+Number(value):13);save();break;
       case 'wheel':{
         const n=Number(value), i=n%2, digits=O().counter.split('');
         digits[i]=String((Number(digits[i])+(n<2?1:9))%10);
@@ -424,15 +442,21 @@ function createOffice(api) {
     const swipe=!O().detail;
     const erase=id==='wipe'&&!O().wiped;
     const spin=id==='crank'&&S().machine&&!S().echo;
-    if(!swipe&&!erase&&!spin)return;
+    const clock=id==='listen'&&O().folded;
+    if(!swipe&&!erase&&!spin&&!clock)return;
     const rect=target?.getBoundingClientRect();
-    gesture={id:e.pointerId, x:e.clientX, y:e.clientY, rect, spin, erase, swipe, total:0,
+    gesture={id:e.pointerId, x:e.clientX, y:e.clientY, rect, spin, erase, swipe, clock, total:0,
       prev:erase?pos(e,rect):spin?angle(e,rect):null};
     (target||e.target).setPointerCapture(e.pointerId);
   });
   root.addEventListener('pointermove',e=>{
     const g=gesture;
     if(!g||e.pointerId!==g.id)return;
+    if(g.clock&&Math.hypot(e.clientX-g.x,e.clientY-g.y)>6){
+      g.moved=true;
+      const m=(Math.round(angle(e,g.rect)*30/Math.PI)+75)%60;
+      if(m!==O().minute)adjustClock(m);
+    }
     if(g.erase&&streak) {
       const p=pos(e,g.rect);
       streak(g.prev,p);g.prev=p;
@@ -453,7 +477,8 @@ function createOffice(api) {
     if(!g||e.pointerId!==g.id)return;
     gesture=null;
     const dx=e.clientX-g.x,dy=e.clientY-g.y;
-    if(g.swipe && Math.abs(dx)>49 && Math.abs(dx)>Math.abs(dy)*1.3) {
+    if(g.clock&&g.moved){suppressClick=true;save();}
+    else if(g.swipe && Math.abs(dx)>49 && Math.abs(dx)>Math.abs(dy)*1.3) {
       suppressClick=true;turn(dx<0?1:-1);
     } else if(g.erase) {
       suppressClick=true;wipe();
