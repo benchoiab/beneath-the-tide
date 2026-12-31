@@ -1,0 +1,31 @@
+// Prepare the private Site from the playable sources, plus an offline Mac Safari copy.
+import {copyFileSync, mkdirSync, readFileSync, writeFileSync} from 'node:fs';
+const root = new URL('./Game/',import.meta.url);
+const out = new URL('./SafariSite/dist/',import.meta.url);
+const text = file => readFileSync(new URL(file,root),'utf8');
+const files = ['index.html','office.css','styles.css','game.js','story.js','progress.js','scenery.js','office.js','sound.js'];
+const art = ['window','vault','door','desk','stairs','archive','cover','dawn'].map(id=>'assets/'+id+'.jpg');
+const sounds = ['assets/foley.mp3','assets/rain.mp3'];
+const resources = [...art, ...sounds, 'assets/icon.png'];
+mkdirSync(new URL('assets/',out),{recursive:true});
+for(const name of [...files,...resources]) copyFileSync(new URL(name,root),new URL(name,out));
+
+const media = {};
+for (const name of resources) {
+  const type = name.endsWith('png')?'image/png':name.endsWith('jpg')?'image/jpeg':'audio/mpeg';
+  media[name]='data:'+type+';base64,'+readFileSync(new URL(name,root)).toString('base64');
+}
+const scripts = [];
+let html = text('index.html')
+  .replace(/<script defer src="(.*?)"><\/script>/g,(_,path)=>{
+    scripts.push(text(path)
+      .replaceAll(/assets\/\$\{(art|room\.id)\}\.jpg/g,(_,key)=>"${media['assets/'+"+key+"+'.jpg']}")
+      .replaceAll(/load\('(assets\/.*?\.mp3)'\)/g,(_,name)=>"load(media['"+name+"'])")
+    );
+    return '';
+  })
+  .replace(/<link rel="stylesheet" href="(.*?)">/g,(_,path)=>'<style>'+text(path)+'</style>')
+  .replace(/<link rel="preload"[^>]*>/g,'')
+  .replaceAll(/assets\/[a-z]+\.(?:jpg|png)/g,name=>media[name]);
+html=html.replace('</body>',()=>'<script>const media='+JSON.stringify(media)+';\n'+scripts.join('\n')+'</script></body>');
+writeFileSync(new URL('潮痕以下-報訊室.html',import.meta.url),html);
